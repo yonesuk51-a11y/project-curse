@@ -468,7 +468,7 @@
   }
 
   /* ---------- 증거 층에 보존한 옛 대본과 손상 매체 ---------- */
-  function cinemaViewer(id) {
+  function cinemaViewer(id, { videoOnly = false } = {}) {
     const config = registry().get(id), pages = registry().pages(id), sources = root.ProjectCurseLegacyCinematicSources, cues = sources.cues;
     if (!pages.length) return PC.missing('VIDEO SCRIPT MISSING', id, '이 영상에 표시할 쪽이 없습니다.');
     const attachments = new Map();
@@ -677,14 +677,14 @@
     });
     life.on(stage, 'click', event => { if (!event.target.closest('button,a,select,input,summary,details,img')) advance(); });
     life.on(doc, 'visibilitychange', () => { if (doc.hidden) pause(); });
-    const transcript = disclosure('영상 대본 전체 읽기', pages.map((page, i) => disclosure(`${i + 1} · ${page.title || page.logTitle || page.code}`, [sceneBody(page, life, true), page.mutation ? disclosure('같은 쪽의 변조본', sceneBody({ ...page, ...page.mutation }, life, true), 'ALTERED RECORD') : null], page.frame)), 'FULL TRANSCRIPT');
+    const transcript = videoOnly ? null : disclosure('영상 대본 전체 읽기', pages.map((page, i) => disclosure(`${i + 1} · ${page.title || page.logTitle || page.code}`, [sceneBody(page, life, true), page.mutation ? disclosure('같은 쪽의 변조본', sceneBody({ ...page, ...page.mutation }, life, true), 'ALTERED RECORD') : null], page.frame)), 'FULL TRANSCRIPT');
     const viewport = h('div.tc-arc-cinema-viewport', null, noise, stage);
     dialog.append(h('header.tc-arc-cinema-head', null, h('h2#tc-arc-cinema-title', { text: '기록 영상' }), chooser, closeButton), viewport,
       h('footer.tc-arc-cinema-footer', null, progress, h('div.tc-arc-player-controls', null, previous, toggle, next, button('처음부터', restart), soundControl), status, audioState,
         h('p#tc-arc-cinema-help.tc-full-only', { text: 'Tab으로 항목 이동 · P로 재생·정지 · ← →로 쪽 이동 · R로 처음부터 · Esc로 닫기' })), bgm, radio);
-    shell.append(h('h2', { text: '기록 영상' }), h('p', { text: '영상과 소리를 전체 화면으로 재생합니다. Esc를 누르거나 닫기 버튼을 누르면 기록으로 돌아옵니다.' }), launch, transcript, dialog);
+    shell.append(...[h('h2', { text: '기록 영상' }), videoOnly ? null : h('p', { text: '영상과 소리를 전체 화면으로 재생합니다. Esc를 누르거나 닫기 버튼을 누르면 기록으로 돌아옵니다.' }), launch, transcript, dialog].filter(Boolean));
     life.dispose(() => { close(false); [bgm, radio, noise].filter(Boolean).forEach(releaseMedia); });
-    player = { pause, close, syncFx }; return shell;
+    player = { pause, open: () => open(launch), close, syncFx }; return shell;
   }
   /* ---------- 읽기 전용 출처 검수 ---------- */
   let auditHost, auditLife = null, auditDetailLife = null, auditListLife = null;
@@ -766,21 +766,27 @@
       const record = records().find(r => r.id === activeId), locked = [...doc.querySelectorAll('#tc-vault > article')].find(el => el.dataset.record === activeId);
       const item = Object.hasOwn(documents(), activeId) ? documents()[activeId] : verdictDocument(activeId);
       if (!record && !item && !locked) { view.append(PC.missing('RECORD MISSING', activeId, '이 주소에 맞는 기록이나 받은 현장 기록이 없습니다.'), link('기록 목록', 'archive-entry')); return; }
-      PC.setTitle(record?.title || item?.title || locked?.querySelector('.doc-title')?.textContent || activeId);
+      const title = record?.title || item?.title || locked?.querySelector('.doc-title')?.textContent || activeId;
+      PC.setTitle(title);
       const threat = threatLevels[String(record?.risk || '').toUpperCase()]; if (threat) PC.threat?.(threat);
-      view.append(fileCover(activeId, record, item, locked));
-      const cinema = registry()?.get(activeId) ? cinemaViewer(activeId) : null;
-      const body = locked ? protectedBody(locked) : item ? documentBody(item) : PC.missing('RECORD BODY MISSING', activeId, '목록에는 있지만 본문이 없습니다.');
-      if (record?.cover && !images.some(image => image.path === evidence().normalize(record.cover))) registerImage(record.cover, record.title, record.title);
-      const mediaPanel = h('div.tc-arc-stack', null,
-        evidenceIndex() || h('p.tc-muted', { text: '첨부한 시각 자료가 없습니다.' }),
-        cinema || null);
-      const recordTabs = PC.tabs({ id: 'tc-arc-record', label: '기록 파일 갈래', active: cinema ? 'media' : 'document', items: [
-        { id: 'document', title: '기록 본문', hint: '원문과 경고를 읽는다.', body: body },
-        { id: 'media', title: cinema ? '첨부·기록 영상' : '시각 첨부', hint: '첨부 자료와 출처를 확인한다.', body: mediaPanel }
-      ] });
-      view.append(recordTabs.tablist, ...recordTabs.panels,
-        h('nav.tc-btnrow.tc-arc-file-end', null, backLink(), button('표지로', () => focusAt(view.querySelector('h1')))));
+      const videoRecord = registry()?.get(activeId) ? cinemaViewer(activeId, { videoOnly: true }) : null;
+      if (videoRecord) {
+        view.append(h('div.tc-arc-video-only-head', null, backLink()),
+          h('h1.tc-arc-video-only-title', { text: title, 'data-tc-focus': '' }), videoRecord);
+        player?.open();
+      } else {
+        view.append(fileCover(activeId, record, item, locked));
+        const body = locked ? protectedBody(locked) : item ? documentBody(item) : PC.missing('RECORD BODY MISSING', activeId, '목록에는 있지만 본문이 없습니다.');
+        if (record?.cover && !images.some(image => image.path === evidence().normalize(record.cover))) registerImage(record.cover, record.title, record.title);
+        const mediaPanel = h('div.tc-arc-stack', null,
+          evidenceIndex() || h('p.tc-muted', { text: '첨부한 시각 자료가 없습니다.' }));
+        const recordTabs = PC.tabs({ id: 'tc-arc-record', label: '기록 파일 갈래', active: 'document', items: [
+          { id: 'document', title: '기록 본문', hint: '원문과 경고를 읽는다.', body: body },
+          { id: 'media', title: '시각 첨부', hint: '첨부 자료와 출처를 확인한다.', body: mediaPanel }
+        ] });
+        view.append(recordTabs.tablist, ...recordTabs.panels,
+          h('nav.tc-btnrow.tc-arc-file-end', null, backLink(), button('표지로', () => focusAt(view.querySelector('h1')))));
+      }
       // 보호 노드의 글과 속성은 건드리지 않고 문서 안에서만 짧게 해독한다.
       view.classList.add('tc-arc-decoding'); life.later(() => view.classList.remove('tc-arc-decoding'), 600);
     }

@@ -34,6 +34,8 @@
 .tc-arc-cover-top, .tc-arc-dialog-head, .tc-arc-evidence-head { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .tc-arc-cover h1 { font-size: var(--fs-2xl); margin: 0; }
 .tc-arc-cover p { margin: 0; }
+.tc-arc-video-only-head { display: flex; align-items: center; }
+.tc-arc-video-only-title { margin: 0; font-size: var(--fs-2xl); }
 .tc-arc-lead { max-width: 76ch; }
 .tc-arc-kv { margin: 0; }
 .tc-arc-kv dd { color: var(--text); }
