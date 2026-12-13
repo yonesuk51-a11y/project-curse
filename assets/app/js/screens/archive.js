@@ -126,7 +126,8 @@
       scope.later(() => { scope.on(doc, 'click', finish, { capture: true }); scope.on(doc, 'keydown', finish, { capture: true }); }, 0);
       scope.on(doc, 'pc:fx', event => { if (event.detail?.mode === 'reduced') finish(); });
     });
-    controls.append(h('div.tc-arc-toolbar', null, h('label.tc-arc-search', { for: input.id }, h('span.tc-label', { text: '증거 검색' }), input), link('매체 검수 ›', 'media-audit')), scopes, filters, result);
+    // 매체 검수(#media-audit)는 제작 쪽 작업 도구라 기록 목록에서 링크하지 않는다(2026-12-13 사용자 결정).
+    controls.append(h('div.tc-arc-toolbar', null, h('label.tc-arc-search', { for: input.id }, h('span.tc-label', { text: '증거 검색' }), input)), scopes, filters, result);
     const head = PC.screenHead('archive-entry', { meta: [['PUBLIC', String(records().length).padStart(2, '0')], ['VIDEO', String(records().filter(r => r.format === 'video').length).padStart(2, '0')], ['INTERNAL', String(directory().length).padStart(2, '0')]] });
     head.querySelectorAll('.tc-screenhead-meta, .tc-screenhead-code').forEach(el => el.classList.add('tc-full-only'));
     const recordPanel = h('div.tc-arc-stack', null, controls, list, empty);

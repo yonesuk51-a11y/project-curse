@@ -22,7 +22,9 @@ const walk=(directory,predicate)=>readdirSync(directory,{withFileTypes:true}).fl
 const normalized=absolute=>relative(ROOT,absolute).replace(/\\/g,'/');
 const mediaFiles=walk(resolve(ROOT,'assets'),absolute=>MEDIA_EXTENSIONS.has(extname(absolute).toLowerCase())&&!internalOnly.has(normalized(absolute))).sort((a,b)=>normalized(a).localeCompare(normalized(b)));
 const repositoryFiles=walk(ROOT,()=>true).map(normalized);
-const textFiles=walk(ROOT,absolute=>TEXT_EXTENSIONS.has(extname(absolute).toLowerCase())&&normalized(absolute)!==TARGET).map(absolute=>({path:normalized(absolute),text:readFileSync(absolute,'utf8')}));
+// 사용 위치는 저장소에 올라가는 파일만 센다. 작업 산출물(output/, tmp/)과 에이전트 설정 폴더는 사이트가 쓰는 곳이 아니다(2026-12-13).
+const WORK_DIRS=/^(output|tmp|\.agents|\.claude|\.pcwt)\//;
+const textFiles=walk(ROOT,absolute=>TEXT_EXTENSIONS.has(extname(absolute).toLowerCase())&&normalized(absolute)!==TARGET&&!WORK_DIRS.test(normalized(absolute))).map(absolute=>({path:normalized(absolute),text:readFileSync(absolute,'utf8')}));
 const mediaPaths=mediaFiles.map(normalized);
 const mediaSet=new Set(mediaPaths);
 const staleOverrides=Object.keys(overrides.assets||{}).filter(path=>!mediaSet.has(path));

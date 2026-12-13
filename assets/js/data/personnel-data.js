@@ -80,7 +80,7 @@
       id:'ezekiel-kalp',name:'에제키엘 칼프',group:'fhc-ark',role:'아크의 보스',status:'active',certainty:'listed',
       overview:'F.H.C-아크의 보스로 기재됐다.',
       affiliations:[{key:'fhc',label:'F.H.C-아크',role:'보스',certainty:'listed'}],
-      limits:['능력과 지휘 범위, 유니온과의 관계는 기록되지 않았다.','젊은 외모를 유지하는 힘의 정체와 대가는 기록되지 않았다.']
+      limits:['능력과 지휘 범위, 유니온과의 관계는 기록되지 않았다.','20대 후반에서 30대 초반으로 보이는 얼굴은 특수한 힘으로 유지된다. 그 힘이 무엇이고 무엇으로 값을 치르는지는 남지 않았다.']
     },
     {
       id:'sakuma-yuta',name:'사쿠마 유타',aliases:['레드 마우스'],group:'fhc-ark',secondaryGroups:['haiman'],role:'U.A.C 정보원 / 하이문 리더',status:'active',certainty:'partial',
@@ -127,7 +127,7 @@
       overview:'U.A.C 위원회 대표로 기재된 궁술 사용자다.',
       affiliations:[{key:'uac',label:'U.A.C',role:'위원회 대표',certainty:'listed'}],capabilities:['궁술'],
       relationships:[{target:'natalia',relation:'위원회 비서',certainty:'listed'}],
-      limits:['위원회의 정확한 이름과 궁술이 초자연적인 것인지는 기록되지 않았다.','젊은 외모를 유지하는 힘의 정체와 대가는 기록되지 않았다.']
+      limits:['위원회의 정확한 이름과 궁술이 초자연적인 것인지는 기록되지 않았다.','위원회 대표치고 얼굴이 젊다. 20대 후반에서 30대 초반으로 보이게 하는 힘이 궁술과 같은 뿌리인지, 따로 치르는 대가가 있는지는 기록되지 않았다.']
     },
     {
       id:'natalia',name:'나탈리아',group:'uac',role:'위원회 비서 / 정보원',status:'active',certainty:'listed',
@@ -147,7 +147,7 @@
       overview:'우시노다교 인물군에서 혈교 교주로 기재된 혈술 사용자다.',
       affiliations:[{key:'ushinoda',label:'우시노다교',role:'소속 기록',certainty:'listed'},{key:'blood-cult',label:'혈교',role:'교주',certainty:'listed'}],
       capabilities:['혈술 이동기','혈술 탄도 발사','혈술 강화','피의 강 — 결계'],
-      limits:['야나미 신카와의 관계는 같은 성만 보고 확정하지 않는다.','피의 강의 범위는 기록되지 않았다. 대가는 혈좌 의식 기록과 같다. 결계를 펼칠수록 자기 기억이 결계에 함께한 사람들에게 흩어진다.','젊은 외모를 유지하는 힘의 정체와 대가는 기록되지 않았다.']
+      limits:['야나미 신카와의 관계는 같은 성만 보고 확정하지 않는다.','피의 강의 범위는 기록되지 않았다. 대가는 혈좌 의식 기록과 같다. 결계를 펼칠수록 자기 기억이 결계에 함께한 사람들에게 흩어진다.','서른 안팎으로 보이는 얼굴도 특수한 힘으로 유지된다. 그 힘이 혈술에서 오는지, 기억을 내주는 혈좌의 대가와 같은 셈인지는 확인되지 않았다.']
     },
     {
       id:'apostle-luke-eugene',name:'루크 유진',group:'ushinoda',role:'제1석 주장자',status:'active',certainty:'listed',
