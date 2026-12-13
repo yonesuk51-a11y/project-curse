@@ -104,7 +104,7 @@
       name:'혈교',asset:'assets/faction_marks/v3/blood-cult.png',previousAsset:'assets/faction_marks/blood-cult.svg',type:'종파 의식문양 / 감식 재구성',source:'피의 호수·Blood Path 교재·의식 저장소',assetState:'파생 이미지 / 중앙 종파 추정형',
       firstSeen:'1986.02.01 이전',confidence:'B',usage:'혈액 의식진·저장용기·교재',accent:'#ac2431',
       symbols:[
-        {label:'닫힌 혈액 방울',text:'피를 소모품이 아니라 기억과 통로를 보존하는 그릇으로 본다.'},
+        {label:'닫힌 혈액 방울',text:'피를 기억과 통로를 담아 두는 그릇으로 본다.'},
         {label:'좌우 유입축',text:'희생자와 의식자가 같은 혈액 좌표에 묶이는 구조를 나타낸다.'},
         {label:'하부 결속점',text:'의식이 끝난 뒤에도 혈연과 기억의 연결이 남는다는 표시다.'}
       ],note:'남방 혈맹·데드존 변형과 구분하기 위한 중앙 종파 감식형이다. 실제 교단 승인본 여부는 확인되지 않았다.'
@@ -131,7 +131,7 @@
       name:'남방 혈맹',asset:'assets/faction_marks/v3/southern-blood.png',previousAsset:'assets/faction_marks/southern-blood.svg',type:'지역 전시지휘 문양',source:'혈맹 감청문·소환 앵커·성위대 침투 장비',assetState:'파생 이미지 / 작전형 통합',
       firstSeen:'2016.02.21 이전',confidence:'B',usage:'충성 서약·작전표·도시 소환 앵커',accent:'#ae2330',
       symbols:[
-        {label:'뒤집힌 전시 왕관',text:'교회와 성채를 종교국가가 아닌 임시 전시 지휘망 아래 묶는다는 뜻이다.'},
+        {label:'뒤집힌 전시 왕관',text:'교회와 성채를 임시 전시 지휘망 아래 묶는다는 뜻이다.'},
         {label:'폐쇄된 혈액핵',text:'자원과 의식 재료를 혈맹 지휘부가 통제하는 구조를 나타낸다.'},
         {label:'세 작전축',text:'해안 보급·도시 소환·성위대 침투를 하나의 일정표로 연결한다.'}
       ],note:'혈교의 정통 휘장으로 판정되지 않았다. 계승 주장을 시각화한 지역 작전형이다.'

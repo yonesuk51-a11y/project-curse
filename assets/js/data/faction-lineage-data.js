@@ -18,7 +18,7 @@
   const nodes={
     ushinoda:{
       name:'우시노다교',short:'공통 교단',kind:'근원 교단',state:'confirmed',command:'단일 중앙지휘 미확인',
-      summary:'타락교·혈교·그림자교 세 종파를 한 이름 아래 묶는 교단 계통. 세 종파가 있다는 것과 자리 수는 확정됐다. 그러나 모든 현장 명령이 한 중앙에서 나오는지는 확인되지 않았다.',
+      summary:'타락교·혈교·그림자교 세 종파를 한 이름 아래 묶는 교단 계통. 세 종파로 나뉘고 자리 수도 정해져 있다. 그러나 모든 현장 명령이 한 중앙에서 나오는지는 확인되지 않았다.',
       history:['1986-02-01-immortality','1989-08-23-tokyo','2024-03-17-ushinoda-fabrication']
     },
     'corruption-cult':{
@@ -84,7 +84,7 @@
     ],
     unresolved:[
       {id:'cult-lineage',label:'남방 혈맹의 정통 계승 여부',text:'기록마다 동맹, 계승, 흡수라고 쓰는 말이 다르다. 그래서 계보선은 주장으로만 둔다.'},
-      {id:'deadzone-origin',label:'데드존 혈교의 최초 설립 계통',text:'혈맹의 지휘에서 떨어져 나온 날짜는 확인됐다. 그 전에 누가 세웠는지, 혈교가 직접 명령했는지는 확인되지 않았다.'}
+      {id:'deadzone-origin',label:'데드존 혈교의 최초 설립 계통',text:'혈맹의 지휘에서 언제 떨어져 나왔는지는 기록에 남아 있다. 그 전에 누가 세웠는지, 혈교가 직접 명령했는지는 확인되지 않았다.'}
     ],
     getNode:id=>nodes[id]||null,
     getEdges:id=>edges.filter(edge=>edge.from===id||edge.to===id)

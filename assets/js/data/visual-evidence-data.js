@@ -87,7 +87,7 @@
       assetId:'VEA-DRILL-01',className:'RECONSTRUCTED',source:'민간 아동 대피 훈련 기록 기반 분석 재구성',date:'2026-09-24',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'인물이 없는 교실 장면이다. 특정 학교, 학생, 훈련 결과의 기록으로 취급하지 않는다.'
     }),
     'assets/resources/derived/blood-lake-autopsy-1986-concept-v1.png':Object.freeze({
-      assetId:'VEA-BL-AUT-01',className:'RECONSTRUCTED',source:'피의 호수 부검 기록(Unknown_Record2_860205) 기반 분석 재구성',date:'2026-09-24',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'부검 기록에 적힌 절차와 비정상 조직 소견을 한 장면으로 옮겼다. 회수 영상의 프레임이 아니다. 연구원의 생김새, 사체가 누구인지, 시설 배치는 확정하지 않는다.'
+      assetId:'VEA-BL-AUT-01',className:'RECONSTRUCTED',source:'피의 호수 부검 기록(Unknown_Record2_860205) 기반 분석 재구성',date:'2026-09-24',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'부검 기록에 적힌 절차와 비정상 조직 소견을 한 장면으로 다시 그렸다. 연구원의 생김새, 사체가 누구인지, 시설 배치는 확정하지 않는다.'
     }),
     'assets/resources/derived/checkpoint-07-night-queue-concept-v1.png':Object.freeze({
       assetId:'VEA-DZ-CP07-02',className:'RECONSTRUCTED',source:'검문소 07 야간 통행 기록 확인 절차 기반 분석 재구성',date:'2026-09-24',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'통행 심사 절차를 가정해 그린 장면이다. 2029년 검문소 07 귀환자 상충 사건의 장면이 아니다. 줄 가운데 형체가 누구인지, 어떻게 분류되는지, 통과하는지는 확정하지 않는다.'

@@ -45,7 +45,7 @@
         },
         routes:[
           {id:'northern-urban-watch',className:'historical',label:'URBAN WATCH / JID LEGACY',risk:'medium',signal:'corroborated',rule:'도시 감시 기록과 전선 교전 승인을 같은 권한으로 해석하지 말 것',siteIds:['north-tokyo-branch','north-joint-command','north-distributed-nodes','north-lanzhou-perimeter'],points:[[78,438],[225,368],[384,397],[520,338]]},
-          {id:'northern-false-rescue',className:'hostile',label:'DUPLICATED RESCUE SIGNAL',risk:'critical',signal:'spoofed',rule:'목소리가 아니라 두 노드에 남은 경로 지문을 맞춰 볼 것',siteIds:['north-beast-corridor','north-third-line','north-false-rescue-origin','north-joint-command'],points:[[922,92],[784,177],[574,438],[225,368]]},
+          {id:'northern-false-rescue',className:'hostile',label:'DUPLICATED RESCUE SIGNAL',risk:'critical',signal:'spoofed',rule:'목소리 대신 두 노드에 남은 경로 지문을 맞춰 볼 것',siteIds:['north-beast-corridor','north-third-line','north-false-rescue-origin','north-joint-command'],points:[[922,92],[784,177],[574,438],[225,368]]},
           {id:'northern-counteroffensive',className:'front',label:'ALLIED COUNTEROFFENSIVE',risk:'high',signal:'corroborated',rule:'조금 앞섰다고 전쟁이 끝났다거나 적이 사라졌다고 보고하지 말 것',siteIds:['north-joint-command','north-distributed-nodes','north-reclaimed-sites','north-third-line','north-sixth-line','north-beast-corridor'],points:[[225,368],[384,397],[641,279],[784,177],[868,132],[922,92]]}
         ],
         sites:[
@@ -63,7 +63,7 @@
       {
         id:'europe-north-sea-blockade',region:'europe',terrain:'northsea',zoneGradeCode:'SEALED',
         label:'피의 호수 봉쇄선',code:'EUROPE / BLOOD LAKE BLOCKADE',status:'RESIDUAL / BLOCKADE ACTIVE',confidence:'84%',
-        description:'세 가지를 겹쳐 놓은 사건 지역이다. 1986년 유닛2가 들어간 길, F.H.C의 회수 기록, 그 뒤에 쳐진 북해 봉쇄선이다. 현장 위치 몇 곳은 검열로 가려졌다. 지점 사이 거리도 길을 찾는 데 쓰는 값이 아니다.',
+        description:'세 가지를 겹쳐 놓은 사건 지역이다. 1986년 유닛2가 들어간 길, F.H.C의 회수 기록, 그 뒤에 쳐진 북해 봉쇄선이다. 현장 위치 몇 곳은 검열로 가려졌다. 지점 사이 거리도 길 찾기에 쓰지 않는다.',
         warning:'호수가 어디서 왔는지, 실종된 사람들이 어떻게 됐는지는 확인되지 않았다. 남은 반응만 보고 호수가 옮겨 갔다거나 불어났다고 결론짓지 말 것.',
         operation:'op-immortality',
         visual:{
