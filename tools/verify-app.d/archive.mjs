@@ -192,7 +192,7 @@ export function screenRuntime({ context, read, screenName = 'archive' }) {
     getClientRects() { return this.closest('[hidden]') || this.closest('dialog')?.open === false ? [] : [{}]; }
     showModal() { this.open = true; this.setAttribute('open', ''); }
     close() { this.open = false; delete this.attrs.open; this.emit('close'); }
-    play() { this.paused = false; return { catch() {} }; }
+    play() { this.paused = false; return c.blockPlayback ? { catch(fn) { fn({ name: 'NotAllowedError' }); } } : { catch() {} }; }
     pause() { this.paused = true; }
     load() {}
   }
@@ -244,7 +244,7 @@ export function screenRuntime({ context, read, screenName = 'archive' }) {
   vm.runInContext(screenName === 'archive' ? screenSource.replace("  PC.screen({ id: 'archive-entry'", "  root.__archiveDOM = { protectedBody };\n  PC.screen({ id: 'archive-entry'") : screenSource, c);
   const host = h('main'); document.body.append(host);
   const screen = screens.get(screenName === 'archive' ? 'archive-entry' : 'faction-info'); screen.mount(host, c.PCApp);
-  const show = parts => screen.show(parts, c.PCApp, { reason: 'push' });
+  const show = (parts, reason = 'push') => screen.show(parts, c.PCApp, { reason });
   const click = node => { assert.ok(node, '누를 요소가 있어야 한다'); node.focus(); node.emit('click', { bubbles: true, button: 0 }); };
   const tick = duration => {
     const end = now + duration; let iterations = 0;
@@ -302,10 +302,38 @@ function verifyArchivePlayback({ add, read, context }) {
     assert.equal(JSON.stringify(r.c.ProjectCurseArchive.publicRecords), originalRecords, '표시 문구가 원본 자료를 바꾸지 않는다');
     r.screen.hide(); assert.equal(r.timers.size, 0);
   });
+  check('four-video-only-entry-replay-and-single-dialog', () => {
+    const ids = ['Cults_871104', 'Immortality_860201', 'Ferals_860722', 'Sakuma_Tape_991028'];
+    for (const id of ids) {
+      const r = screenRuntime({ read, context }); r.show([id]);
+      const launch = r.host.querySelector('[aria-haspopup="dialog"]'), modal = r.host.querySelector('.tc-arc-cinema-dialog');
+      assert.ok(modal?.open, `${id}: 주소를 열면 영상 대화상자가 바로 열린다`);
+      assert.equal(r.host.querySelectorAll('.tc-arc-cinema-dialog').length, 1, `${id}: 대화상자는 하나다`);
+      assert.equal(r.host.querySelectorAll('[role="tab"]').length, 0, `${id}: 기록 탭이 없다`);
+      assert.equal(r.host.querySelector('.tc-arc-cover'), null, `${id}: 표지와 인계 정보가 없다`);
+      assert.equal(r.host.querySelector('.tc-arc-document-section, .tc-arc-protected'), null, `${id}: 기록 본문이 없다`);
+      assert.equal(r.host.querySelector('.tc-arc-file-end, .tc-arc-attachment-list'), null, `${id}: 맨 아래 버튼 줄과 첨부 목록이 없다`);
+      assert.equal(r.host.querySelector('#tc-arc-record-tab-document, #tc-arc-record-tab-media'), null, `${id}: 기록 탭 주소가 없다`);
+      assert.equal(r.host.querySelector('h1')?.textContent, r.c.ProjectCurseArchive.publicRecords.find(record => record.id === id)?.title, `${id}: 기록 제목을 표시한다`);
+      assert.equal(r.host.querySelector('h1')?.getAttribute('data-tc-focus'), '', `${id}: 제목에 포커스 표식이 있다`);
+      assert.ok(!r.host.textContent.includes('인계 기록·정보 한계') && !r.host.textContent.includes('관련 작전·세력·기록'), `${id}: 인계·관련 기록 표시는 없다`);
+      assert.ok(!r.host.textContent.includes('전체 화면으로 재생합니다') && !r.host.textContent.includes('영상 대본 전체 읽기'), `${id}: 설명문과 대본 접기 칸이 없다`);
+      assert.equal(r.threats.at(-1), id === 'Cults_871104' ? 'high' : 'critical', `${id}: 위협 등급이 전달된다`);
+      modal.emit('keydown', { key: 'Escape', target: modal.querySelector('.tc-arc-cinema-stage') });
+      assert.equal(modal.open, false, `${id}: 닫으면 짧은 기록 화면에 남는다`);
+      assert.ok(launch.isConnected, `${id}: 영상 재생 버튼이 남는다`);
+      r.click(launch); assert.equal(modal.open, true, `${id}: 영상 재생 버튼으로 다시 연다`);
+      assert.equal(r.host.querySelectorAll('.tc-arc-cinema-dialog').length, 1, `${id}: 다시 열어도 대화상자가 하나다`);
+      r.show([id], 'pop');
+      assert.equal(r.host.querySelectorAll('.tc-arc-cinema-dialog').length, 1, `${id}: 뒤로 가기 재진입 때 중복 대화상자가 없다`);
+      assert.ok(r.host.querySelector('.tc-arc-cinema-dialog').open, `${id}: 뒤로 가기 재진입 때 바로 열린다`);
+      r.screen.hide(); assert.equal(r.timers.size, 0, `${id}: 화면을 나가면 타이머가 끝난다`);
+    }
+  });
   check('four-modal-playback-lifecycles', () => {
     const r = screenRuntime({ read, context });
     for (const id of ['Cults_871104', 'Immortality_860201', 'Ferals_860722', 'Sakuma_Tape_991028']) {
-      r.show([id]); const launch = r.host.querySelector('[aria-haspopup="dialog"]'); r.click(launch);
+      r.show([id]); const launch = r.host.querySelector('[aria-haspopup="dialog"]');
       assert.equal(r.threats.at(-1), id === 'Cults_871104' ? 'high' : 'critical');
       const modal = r.host.querySelector('.tc-arc-cinema-dialog'), cfg = r.c.ProjectCurseCinematicRegistry.get(id);
       assert.equal(modal.open, true); assert.ok(r.c.document.documentElement.classList.contains('tc-immersive'));
@@ -318,12 +346,12 @@ function verifyArchivePlayback({ add, read, context }) {
       modal.emit('keydown', { key: 'Escape', target: currentStage });
       assert.equal(modal.open, false); assert.equal(r.c.document.activeElement, launch); assert.equal(r.c.document.documentElement.classList.contains('tc-immersive'), false);
       assert.ok(r.allMedia.every(m => m.paused)); assert.equal(r.timers.size, 0);
-      r.click(launch); r.screen.hide(); assert.equal(r.timers.size, 0); assert.ok(r.allMedia.every(m => m.paused)); assert.equal(r.c.document.documentElement.classList.contains('tc-immersive'), false);
+      r.click(launch); assert.equal(modal.open, true); r.screen.hide(); assert.equal(r.timers.size, 0); assert.ok(r.allMedia.every(m => m.paused)); assert.equal(r.c.document.documentElement.classList.contains('tc-immersive'), false);
       assert.equal(r.c.document.listeners('pc:fx').length, 0);
     }
   });
   check('reduced-mode-retains-timed-subtitles-and-audio', () => {
-    const r = screenRuntime({ read, context }); r.c.mode = 'reduced'; r.show(['Cults_871104']); r.click(r.host.querySelector('[aria-haspopup="dialog"]'));
+    const r = screenRuntime({ read, context }); r.c.mode = 'reduced'; r.show(['Cults_871104']);
     const modal = r.host.querySelector('.tc-arc-cinema-dialog'); assert.ok(modal.classList.contains('tc-arc-fx-reduced'));
     assert.equal(modal.querySelector('.tc-arc-bridge-video').paused, false); assert.equal(modal.querySelector('.tc-arc-cinema-noise').paused, true);
     assert.equal(modal.querySelector('.tc-arc-bridge-still-frame').paused, true); assert.ok(modal.querySelector('.tc-arc-bridge-still-frame').src);
@@ -337,7 +365,7 @@ function verifyArchivePlayback({ add, read, context }) {
     r.screen.hide(); assert.equal(r.timers.size, 0);
   });
   check('modal-keyboard-boundary-and-completion', () => {
-    const r = screenRuntime({ read, context }); r.c.sound = false; r.show(['Sakuma_Tape_991028']); r.click(r.host.querySelector('[aria-haspopup="dialog"]'));
+    const r = screenRuntime({ read, context }); r.c.sound = false; r.show(['Sakuma_Tape_991028']);
     const modal = r.host.querySelector('.tc-arc-cinema-dialog'); assert.equal(modal.querySelector('.tc-arc-bridge-video').muted, true);
     let controls = modal.querySelectorAll('button:not(:disabled), select, [tabindex="0"], summary').filter(n => n.getClientRects().length);
     controls.at(-1).focus(); modal.emit('keydown', { key: 'Tab', target: controls.at(-1) }); assert.equal(r.c.document.activeElement, controls[0]);
@@ -347,12 +375,19 @@ function verifyArchivePlayback({ add, read, context }) {
     assert.equal(modal.open, false); assert.equal(r.c.document.documentElement.classList.contains('tc-immersive'), false); assert.ok(r.allMedia.every(m => m.paused));
     r.screen.hide();
   });
+  check('autoplay-block-keeps-media-error-message', () => {
+    const r = screenRuntime({ read, context }); r.c.blockPlayback = true; r.show(['Ferals_860722']);
+    const modal = r.host.querySelector('.tc-arc-cinema-dialog');
+    assert.equal(modal.open, true);
+    assert.ok(modal.querySelector('.tc-arc-media-status').textContent.includes('소리나 영상이 재생되지 않습니다.'), '재생이 막히면 기존 안내가 표시된다');
+    r.screen.hide(); assert.equal(r.timers.size, 0);
+  });
   check('mount-skip-image-acquisition-and-optional-shell', () => {
     const r = screenRuntime({ read, context }); delete r.c.PCApp.fx; r.show([]);
     const card = r.host.querySelector('[data-arc-record]'); r.click(card); assert.ok(card.querySelector('.tc-arc-mounting')); r.tick(0); r.c.document.emit('keydown', { key: 'x' });
     assert.equal(r.routes.length, 1); r.tick(500); assert.equal(r.routes.length, 1); r.screen.hide();
     r.show([]); r.click(r.host.querySelector('[data-arc-record]')); r.screen.hide(); r.tick(500); assert.equal(r.routes.length, 1);
-    r.systemMotion.matches = true; r.show(['Ferals_860722']); r.click(r.host.querySelector('[aria-haspopup="dialog"]')); assert.ok(r.host.querySelector('.tc-arc-cinema-dialog').classList.contains('tc-arc-fx-reduced'));
+    r.systemMotion.matches = true; r.show(['Ferals_860722']); assert.ok(r.host.querySelector('.tc-arc-cinema-dialog').classList.contains('tc-arc-fx-reduced'));
     r.tick(10450);
     const chooser = r.host.querySelector('#tc-arc-scene'); chooser.value = String(r.c.ProjectCurseCinematicRegistry.pages('Ferals_860722').findIndex(page => page.image)); chooser.emit('change');
     const image = r.host.querySelector('.tc-arc-cinema-stage img'); assert.ok(image, '수신할 그림이 있어야 한다');
@@ -362,7 +397,7 @@ function verifyArchivePlayback({ add, read, context }) {
   check('all-scenes-finish-without-ended-events', () => {
     const r = screenRuntime({ read, context });
     for (const id of ['Cults_871104', 'Immortality_860201', 'Ferals_860722', 'Sakuma_Tape_991028']) {
-      r.show([id]); const launch = r.host.querySelector('[aria-haspopup="dialog"]'); r.click(launch);
+      r.show([id]); const launch = r.host.querySelector('[aria-haspopup="dialog"]');
       const modal = r.host.querySelector('.tc-arc-cinema-dialog'); r.tick(2000000);
       assert.equal(modal.open, false, id); assert.equal(r.c.document.activeElement, launch, id);
       assert.equal(r.timers.size, 0, id); assert.ok(r.allMedia.every(m => m.paused), id); r.screen.hide();
