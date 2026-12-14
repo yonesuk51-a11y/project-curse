@@ -582,7 +582,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-11-21: 가상 국가 세 기록을 더해 46건에서 49건, 실제 나라 아포칼립스 네 기록을 더해 53건이 됐다(사용자 추천안 승인).
   // 2026-11-21: 도래자 첫 계약 기록(2016 대흑림 길손 계약)을 더해 59건이 됐다(사용자 추천안 승인).
   // 2026-11-28: 첫 동시기·공백기(1993)를 더해 61건(사용자 추천안 승인).
-  add('history-base-fifty-nine-evidence-records',Object.keys(worldHistoryData?.records||{}).length===61&&Object.values(worldHistoryData.records).every(record=>worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
+  add('history-base-fifty-nine-evidence-records',Object.keys(worldHistoryData?.records||{}).length===62&&Object.values(worldHistoryData.records).every(record=>worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
   // D 혼합: history-deep-world-framework의 데이터/매체 조건.
   add('history-deep-world-framework:data',worldHistoryData?.deepHistoryRecords?.length===8&&worldHistoryData?.worldFramework?.ontology?.length===4&&worldHistoryData.worldFramework.abilitySources?.length===7&&worldHistoryData.worldFramework.civilianSystems?.length===5);
   // 2026-09-25 사용자 설정: 리버스 지점의 피탈자. 네 구분에 끼워 넣지 않고, 분류 근거·교범 교전 규칙·해제 조건·의식과 생사를 함께 둔다.
@@ -595,13 +595,13 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-11-21: 우시노다교가 무너뜨린 가상 국가 세 기록을 더해 51건에서 54건이 됐다(사용자 추천안 승인).
   // 2026-11-21: 실제 나라 아포칼립스 네 기록을 더해 58건이 됐다.
   // 2026-11-21: 2031 서일본 해안 대지진, 2033 레드존 징집 증언을 더해 60건이 됐다.
-  add('history-sixty-four-total-records',Object.keys(worldHistoryData?.records||{}).length+japanTechRecords.length===66);
+  add('history-sixty-four-total-records',Object.keys(worldHistoryData?.records||{}).length+japanTechRecords.length===67);
   add('history-japan-technology-record-depth',japanTechRecords.every(record=>record.id&&record.date&&record.title&&record.summary&&record.author&&record.recipient&&record.purpose&&record.basis&&record.sourceState&&record.fragments?.length>=3&&worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
   add('history-japan-technology-chronology',japanTechIds===expectedJapanTechIds,japanTechIds);
   add('history-japan-public-boundaries',japanTechnology?.publicAnchors?.length===4&&japanTechnology.publicAnchors.map(anchor=>anchor.id).join('|')==='fgcs|optical-network|tron|bubble'&&japanTechnology.publicAnchors.every(anchor=>anchor.fact&&anchor.boundary&&anchor.source&&anchor.url.startsWith('https://')));
   add('history-japan-downstream-lineage',japanTechnology?.technologies?.some(item=>item.record==='2003-02-05-city-barrier'&&item.state==='derived')&&japanTechnology.technologies.some(item=>item.record==='2026-08-20-northern-reversal'&&item.state==='derived')&&worldHistoryProse?.records?.['2003-02-05-city-barrier']?.fragments?.some(fragment=>fragment.text.includes('제6계측계획'))&&worldHistoryProse?.records?.['2026-08-20-northern-reversal']?.fragments?.some(fragment=>fragment.text.includes('JID-87')));
   add('history-japan-separation-policy',japanTechRecords[0]?.fragments?.some(fragment=>fragment.text.includes('하위조직으로 활동하지 않으며'))&&japanTechnology?.publicAnchors?.find(anchor=>anchor.id==='bubble')?.boundary?.includes('버블의 발생이나 붕괴를')&&japanTechRecords.every(record=>!record.summary.includes('F.H.C')));
-  add('history-post-2006-chronicle',worldHistoryData?.post2006Records?.length===33&&worldHistoryData.post2006Records.every(record=>record.id&&record.date&&record.title&&record.summary&&record.paragraphs?.length>=3)&&worldHistoryData.records['2030-01-17-broken-crown']?.title==='부서진 왕관 개시');
+  add('history-post-2006-chronicle',worldHistoryData?.post2006Records?.length===34&&worldHistoryData.post2006Records.every(record=>record.id&&record.date&&record.title&&record.summary&&record.paragraphs?.length>=3)&&worldHistoryData.records['2030-01-17-broken-crown']?.title==='부서진 왕관 개시');
   const aftermathRecords=worldHistoryData?.post2006Records?.filter(record=>record.era==='aftermath')||[];
   // 2026-11-21: 도쿄 서부 시간 분열(2035)을 더해 후기 공통 기록이 6건에서 7건이 됐다(사용자 추천안 승인).
   add('history-post-2030-common-chronicle',aftermathRecords.length===12&&aftermathRecords.map(record=>record.id).join('|')==='2031-02-03-branch-seal|2031-06-21-west-japan-quake|2032-08-14-three-bells-compact|2033-09-08-redzone-conscription|2034-04-22-inland-beacon-31|2035-11-19-tokyo-west-time-split|2036-12-12-central-callsign-loss|2034-10-06-free-port-anchor|2037-01-29-second-bunker|2038-06-29-sixth-northern-line|2041-08-19-harbor-delay-zone|2042-10-31-three-night-silence');
@@ -647,8 +647,8 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-12-14: 괴이화·스펙터·CPPF·오컬트 테러리즘·북부전선 중국 구간을 더해 22→27항목, 삶 항목 모두 80→85(사용자 설정글 대조 반영, 추천안 승인). 같은 날 대원 상담 기록을 더해 28항목, 모두 86(사용자 추천안 승인).
   // 2026-12-14: 공포 관리 행정·자동 판정 체계·민간 대응 면허를 빼서 25항목, 삶 항목 모두 75(사용자 지적 — 화면에서 내용을 없애기로).
   // 같은 날: 행정 비꼬기 다섯과 겹치는 둘(피의 치료 신앙·능력 장기 이식)을 빼서 18항목, 삶 항목 모두 54(사용자 추천안 승인).
-  // 같은 날: 말하는 괴이와의 교환·재 내리는 날을 빼서 16항목, 삶 항목 모두 47(사용자 추천안 승인).
-  add('history-world-order:data',worldOrder?.items?.length===16&&worldOrder.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade])&&new Set([...(zoneLife?.items||[]),...worldOrder.items].map(item=>item.id)).size===31&&worldOrder.items.find(item=>item.id==='wanted-list')?.wanted?.length===5&&worldOrder.items.find(item=>item.id==='obsession-corruption')?.stages?.length===3&&nhcSections.some(s=>s.title==='검문소 표준 배치'&&(s.items||[]).some(t=>t.includes('기생체'))&&(s.items||[]).some(t=>t.includes('자동 판정'))));
+  // 같은 날: 말하는 괴이와의 교환·재 내리는 날을 빼서 16항목, 삶 항목 모두 47(사용자 추천안 승인). 이어서 원작 영상 조사로 살 병기를 더해 17항목·48(사용자 승인).
+  add('history-world-order:data',worldOrder?.items?.length===17&&worldOrder.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade])&&new Set([...(zoneLife?.items||[]),...worldOrder.items].map(item=>item.id)).size===32&&worldOrder.items.find(item=>item.id==='wanted-list')?.wanted?.length===5&&worldOrder.items.find(item=>item.id==='obsession-corruption')?.stages?.length===3&&nhcSections.some(s=>s.title==='검문소 표준 배치'&&(s.items||[]).some(t=>t.includes('기생체'))&&(s.items||[]).some(t=>t.includes('자동 판정'))));
   // 현장의 말과 사람들·카르벤 격리시(2026-11-21 사용자 추천안 승인): 15항목 네 갈래, 표는 칸 수가 맞아야 하고, 도시 구역 판정은 zoneGrading에 있어야 한다.
   const fieldCulture=worldHistoryData?.worldFramework?.fieldCulture;
   // 무대 도시 둘(2026-11-21): 카르벤(일지·2041 기록)과 마로아. 둘 다 여섯 구·소문 셋.
@@ -658,7 +658,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-11-22: 대조 짝·전진기지의 하루·휴가증·검열 편지를 더해 15→19항목, 셋째 도시 다마 감시구를 더해 도시 셋(사용자 추천안 승인).
   // 2026-12-14: 금지된 노래·망자 계정·위성 관측 공백·해저 리버스를 빼서 18항목(사용자 추천안 승인).
   // 같은 날: 검열 편지·하늘길 폐쇄를 빼서 16항목, 무대 도시는 다마·오스탈을 빼서 둘(사용자 추천안 승인).
-  add('history-field-culture-and-city:data',fieldCulture?.items?.length===16&&fieldCulture.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade]&&(item.tables||[]).every(table=>table.caption&&table.headers?.length>=2&&table.rows?.length&&table.rows.every(row=>row.length===table.headers.length)))&&new Set([...(zoneLife?.items||[]),...(worldOrder?.items||[]),...fieldCulture.items].map(item=>item.id)).size===47&&fieldCulture.items.filter(item=>item.manualSection).every(item=>nhcSections.some(s=>s.title===item.manualSection))&&nhcSections.some(s=>s.title==='작전 종료와 기록'&&(s.items||[]).some(t=>t.includes('소각 확인용')))&&worldCities.length===2&&worldCities.every(city=>city.id&&city.label&&city.hook&&city.region&&city.districts?.length===6&&city.districts.every(d=>d.code&&d.name&&cityGradeCodes.has(d.grade)&&d.places&&d.note)&&city.rumors?.length===3&&city.caution?.includes('실제 도시와 잇지 않는다'))&&Boolean(cityFile?.diary&&worldHistoryData.records[cityFile.record]));
+  add('history-field-culture-and-city:data',fieldCulture?.items?.length===16&&fieldCulture.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade]&&(item.tables||[]).every(table=>table.caption&&table.headers?.length>=2&&table.rows?.length&&table.rows.every(row=>row.length===table.headers.length)))&&new Set([...(zoneLife?.items||[]),...(worldOrder?.items||[]),...fieldCulture.items].map(item=>item.id)).size===48&&fieldCulture.items.filter(item=>item.manualSection).every(item=>nhcSections.some(s=>s.title===item.manualSection))&&nhcSections.some(s=>s.title==='작전 종료와 기록'&&(s.items||[]).some(t=>t.includes('소각 확인용')))&&worldCities.length===2&&worldCities.every(city=>city.id&&city.label&&city.hook&&city.region&&city.districts?.length===6&&city.districts.every(d=>d.code&&d.name&&cityGradeCodes.has(d.grade)&&d.places&&d.note)&&city.rumors?.length===3&&city.caution?.includes('실제 도시와 잇지 않는다'))&&Boolean(cityFile?.diary&&worldHistoryData.records[cityFile.record]));
   const oral=worldHistoryData?.worldFramework?.oralTestimony;
   // 리버스 아래의 삶(2026-11-21 사용자 결정): 세 묶음 52항목을 주제 일곱 갈래로 다시 나눴다. 갈래마다 항목이 있고, 모든 항목에 한 줄 훅이 있고,
   // 이어지는 기록은 삶 항목·구술 증언·카르벤 격리시·주민 일지 가운데 실제로 있는 것만 가리킨다. 문서 모양은 세 장.
@@ -666,7 +666,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   const lifeAll=[...(zoneLife?.items||[]),...(worldOrder?.items||[]),...(fieldCulture?.items||[])];
   const lifeRefIds=new Set([...lifeAll.map(item=>item.id),...(oral?.items||[]).map(entry=>entry.id),...(worldHistoryData?.worldFramework?.cities||[]).map(city=>city.id),'diary']);
   // 2026-11-27: 시민 등급에 문서 모양 '등급 조정 안내 문자'를 붙여 문서 모양 넷(사용자 결정).
-  add('history-life-themes-hooks-links:data',lifeIntro?.themes?.length===7&&lifeAll.length===47&&lifeIntro.themes.every(theme=>lifeAll.some(item=>item.group===theme))&&lifeAll.every(item=>lifeIntro.themes.includes(item.group)&&item.hook&&item.hook.length<=60&&item.links?.length>=1&&item.links.every(id=>lifeRefIds.has(id)&&id!==item.id))&&lifeAll.filter(item=>item.doc).length===2&&lifeAll.filter(item=>item.doc).every(item=>item.doc.title&&item.doc.lines?.length>=4));
+  add('history-life-themes-hooks-links:data',lifeIntro?.themes?.length===7&&lifeAll.length===48&&lifeIntro.themes.every(theme=>lifeAll.some(item=>item.group===theme))&&lifeAll.every(item=>lifeIntro.themes.includes(item.group)&&item.hook&&item.hook.length<=60&&item.links?.length>=1&&item.links.every(id=>lifeRefIds.has(id)&&id!==item.id))&&lifeAll.filter(item=>item.doc).length===2&&lifeAll.filter(item=>item.doc).every(item=>item.doc.title&&item.doc.lines?.length>=4));
   // 2026-11-22: 호출부호·다섯째 꼬리표·마지막 편지·선 안 세대(현장), 사람이 들어가는 이유·공익 표어(버티는 체제), 외상(존 안팎)을 더해 70→77항목.
   // 같은 날 사용자 결정 — 설명에 메타 설명을 섞어도 된다. 기록 본문에 섞지 않고 '자캐에 쓰기' 줄(tip)로 따로, 두 문장까지.
   // 같은 날 사용자 결정 — 지금 있는 항목 가운데 쓸 만한 스물둘에도 달았다(모두 29).
@@ -687,7 +687,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   const proseText=proseRecords.flatMap(record=>record.fragments||[]).map(fragment=>fragment.text).join('\n');
   const proseTypes=new Set(proseRecords.map(record=>record.documentType));
   const fragmentCounts=new Set(proseRecords.map(record=>record.fragments?.length||0));
-  add('history-authored-prose-sixty-four',worldHistoryProse?.version===VERSION&&proseRecords.length===61&&japanTechRecords.length===5&&[...proseRecords,...japanTechRecords].every(record=>record.author&&record.recipient&&record.purpose&&record.fragments?.length>=2));
+  add('history-authored-prose-sixty-four',worldHistoryProse?.version===VERSION&&proseRecords.length===62&&japanTechRecords.length===5&&[...proseRecords,...japanTechRecords].every(record=>record.author&&record.recipient&&record.purpose&&record.fragments?.length>=2));
   add('history-prose-canon-id-parity',Object.keys(worldHistoryProse?.records||{}).sort().join('|')===Object.keys(worldHistoryData?.records||{}).sort().join('|')&&structureData?.owners?.worldHistoryProse==='assets/js/data/world-history-prose-data.js');
   add('history-eight-document-voices',Object.keys(worldHistoryProse?.documentTypes||{}).length===8&&proseTypes.size===8);
   add('history-variable-fragment-structure',fragmentCounts.size>=3&&proseRecords.some(record=>record.fragments?.some(fragment=>fragment.kind==='log'))&&proseRecords.some(record=>record.fragments?.some(fragment=>fragment.kind==='quote')));
@@ -695,7 +695,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   const pre2031ProseIds=Object.keys(worldHistoryProse?.records||{}).filter(id=>/^\d{4}/.test(id)&&Number(id.slice(0,4))<=2030);
   // 2026-11-21: 가상 국가 기록 셋(32→35건)과 2009·2027·2029년 실제 나라 기록 셋(35→38건)에도 정보 한계를 적었다.
   // 2026-11-21: 2016 대흑림 길손 계약에도 정보 한계를 적었다(38→39건).
-  add('history-1975-2030-explicit-record-limits',pre2031ProseIds.length===41&&pre2031ProseIds.every(id=>worldHistoryProse.recordLimits?.[id]&&worldHistoryProse.records[id].archiveLimit===worldHistoryProse.recordLimits[id]));
+  add('history-1975-2030-explicit-record-limits',pre2031ProseIds.length===42&&pre2031ProseIds.every(id=>worldHistoryProse.recordLimits?.[id]&&worldHistoryProse.records[id].archiveLimit===worldHistoryProse.recordLimits[id]));
   // 2026-11-21 도래자(사용자 설정·추천안 승인) — 여섯 종족 모두 어긋남·힘·약속·대가가 있고, 첫 계약 기록이 연표에 있다. 아이·성적 요소 단어 없음.
   {const A=worldHistoryData?.worldFramework?.arrivals;// 2026-12-14: 민담 종족 여섯을 하는 일로 나눈 분류 셋(길잡이·기억지기·잠수꾼)으로 줄였다(사용자 승인, 원천은 리버스 하나).
   add('history-arrivals-three-classes-with-cost',!!A&&A.races.length===3&&new Set(A.races.map(r=>r.id)).size===3&&A.races.every(r=>r.name&&r.look&&r.power&&r.bind&&r.cost&&r.region&&r.work)&&A.contract?.clauses?.length>=3&&worldHistoryData.evidenceLevels[A.dispute?.grade]&&A.dealings.every(d=>worldHistoryData.evidenceLevels[d.grade])&&!!worldHistoryData.records[A.record]&&!/아이|어린|소년|소녀|성적/.test(JSON.stringify(A)));}

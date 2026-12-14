@@ -106,7 +106,8 @@ const historyIds = historyRecords.map((record) => record.id);
 // 2026-11-21: 실제 나라 아포칼립스 네 기록(2009 북미 망명정부, 2027 비무장지대, 2029 경기 북부 신도시, 2035 도쿄 서부)을 더해 58건이 됐다.
 // 2026-11-21: 서일본 해안 대지진(2031)과 비협력권 레드존 징집 증언(2033)을 더해 60건이 됐다.
 // 2026-11-28: 첫 동시기·공백기를 더해 66건.
-add('history-sixty-four-records', historyIds.length === 66, historyIds.length);
+// 2026-12-14 사용자 승인: 원작 영상 조사로 '북부 시설 탈환전'을 더해 67.
+add('history-sixty-four-records', historyIds.length === 67, historyIds.length);
 // 세 칸 구조(자캐·세계·자료)·자캐 거점·입문 세 단계(2026-11-22 사용자 결정). 상황판은 세계의 '지금'(#terminal-home/now). 첫 방문은 주소가 없을 때만 입문으로 보낸다.
 { const core = read('assets/app/js/pc-core.js'); const home = read('assets/app/js/screens/home.js'); const G = context.ProjectCurseCommunityGuide;
   const dock = app.split('<ol class="tc-dock-list">')[1]?.split('</ol>')[0] || '';
