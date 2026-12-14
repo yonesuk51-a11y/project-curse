@@ -386,50 +386,9 @@
     );
   }
 
-  /* ---------- 날짜 값 · 수배 회람 (2026-11-21 사용자 요청) ---------- */
-  // 재 농도는 home-screen-data.js의 기준값(base)에서 날짜마다 spread 안으로 움직인다. 같은 날에는 같은 값이다.
-  // 2026-12-14 사용자 결정: 도시 공포 지수 공시를 뺐다.
+  /* ---------- 날짜 · 수배 회람 (2026-11-21 사용자 요청) ---------- */
+  // 2026-12-14 사용자 결정: 날마다 숫자가 바뀌던 공포 지수·둑시장 시세·재 농도 기상 방송을 뺐다. 날짜는 오늘의 기록과 방송 띠가 쓴다.
   const today = () => Math.floor(Date.now() / 86400000);
-  function dayNoise(index, day) {
-    return Math.abs(Math.sin((day + 1) * 12.9898 + (index + 1) * 78.233) * 43758.5453) % 1;
-  }
-
-  // 재 농도 기상 방송(2026-11-21 사용자 요청) — 날짜 값 함수(dayNoise)를 쓴다. 하늘 현상은 날짜로 하나.
-  function ashPanel() {
-    const ash = copy().ashWeather;
-    if (!ash?.regions?.length || !ash.grades?.length || !ash.phenomena?.length) return PC.missing('ASH FORECAST MISSING', 'ProjectCurseHomeScreen.ashWeather', '재 농도 예보가 없습니다.');
-    const day = today();
-    const gradeOf = (value) => [...ash.grades].reverse().find((grade) => value >= grade.min) || ash.grades[0];
-    const sky = ash.phenomena[day % ash.phenomena.length];
-    const offset = 11;
-    return h('section.tc-home-ash', { 'aria-label': ash.title },
-      h('p.tc-home-fold-lead', null, h('span.tc-fx-live', { 'aria-hidden': 'true' }), ash.lead),
-      h('div.tc-home-ash-sky', { class: `is-${sky.tone}` },
-        h('header', null, h('span.tc-code', { text: ash.code }), PC.tag(`오늘의 하늘 — ${sky.name}`, sky.tone)),
-        h('p', { text: sky.text })
-      ),
-      h('ol.tc-home-fear-list.tc-home-ash-list', null, ash.regions.map((region, index) => {
-        const value = Math.max(0, Math.round(region.base + (dayNoise(index + offset, day) - 0.5) * region.spread));
-        const grade = gradeOf(value);
-        return h('li', { class: `is-${grade.tone}` },
-          h('b', { text: region.name }),
-          h('span.tc-home-fear-meter', { role: 'img', 'aria-label': `재 농도 ${value} ${ash.unit}, ${grade.name}` }, h('i', { style: `width:${Math.min(100, Math.round(value / ash.max * 100))}%` })),
-          h('span.tc-home-fear-value', null, h('strong.tc-code', { text: String(value) }), h('small', { text: ash.unit })),
-          PC.tag(grade.name, grade.tone),
-          h('p', { text: region.note })
-        );
-      })),
-      h('div.tc-home-fear-bands', null,
-        h('h3', { text: '농도 등급과 행동 요령' }),
-        h('dl', null, ash.grades.map((grade) => h('div', null, h('dt', null, PC.tag(`${grade.min}+ ${grade.name}`, grade.tone)), h('dd', { text: grade.act }))))
-      ),
-      h('footer.tc-home-civil-foot', null,
-        h('dl.tc-kv', null, kv('보낸 곳', ash.author), kv('받는 곳', ash.recipient), kv('목적', ash.purpose)),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: '이 방송의 한계' }), h('p', { text: ash.limit })),
-        link('재 내리는 날 보기', ['history', 'ref', 'ash-fall'])
-      )
-    );
-  }
 
   /* ---------- 오늘의 기록 한 장 (2026-11-21 사용자 결정) ---------- */
   // 세계 기록에서 한 줄 훅·증언·은어·소문을 모아 날짜로 하나를 고른다. 오늘 올라온 주민 일지가 있으면 그 장이 먼저다.
@@ -498,25 +457,18 @@
   }
 
   /* ---------- 방송 띠 (2026-11-21 사용자 결정) ---------- */
-  // 재 농도·수배 회람·오늘의 하늘을 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
-  // 띠는 읽기 보조다. 같은 값은 '오늘의 공시' 칸에 모두 있다.
+  // 교단 축일·오늘의 전조·수배 회람을 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
+  // 띠는 읽기 보조다. 수배는 '수배 회람' 칸에 모두 있다(2026-12-14 재 농도 기상 방송은 뺐다).
   function tickerItems() {
     const day = today();
     const items = [];
-    const ash = copy().ashWeather;
-    if (ash?.phenomena?.length) items.push({ code: 'SKY', text: `오늘의 하늘 — ${ash.phenomena[day % ash.phenomena.length].name}`, tone: ash.phenomena[day % ash.phenomena.length].tone });
-    (ash?.regions || []).forEach((region, index) => {
-      const value = Math.max(0, Math.round(region.base + (dayNoise(index + 11, day) - 0.5) * region.spread));
-      const grade = [...(ash.grades || [])].reverse().find((item) => value >= item.min);
-      items.push({ code: 'ASH', text: `${region.name} 재 ${value}${ash.unit ? ` ${ash.unit}` : ''}${grade ? ` · ${grade.name}` : ''}`, tone: grade?.tone });
-    });
     const feast = PC.feastToday?.();
     const next = PC.nextFeast?.();
     if (feast) items.unshift({ code: 'FEAST', text: `오늘 교단 축일 — ${feast.name}(${feast.faction}) · 리버스 경계`, tone: 'danger' });
     else if (next) items.push({ code: 'FEAST', text: `다음 교단 축일 — ${next.feast.name}(${next.feast.faction}) · ${next.days}일 남음`, tone: next.days <= 7 ? 'caution' : null });
     // 오늘의 전조(2026-11-22) — 세계 기록 '리버스 전조와 예보'의 전조 하나를 권역 하나에 붙인다. 같은 날 같은 줄.
     const omens = root.ProjectCurseWorldHistoryData?.worldFramework?.zoneLife?.items?.find((item) => item.id === 'reverse-omens')?.omens || [];
-    if (omens.length && ash?.regions?.length) items.push({ code: 'OMEN', text: `전조 관찰 — ${ash.regions[(day * 7 + 3) % ash.regions.length].name}: ${omens[day % omens.length]}`, tone: 'caution' });
+    if (omens.length) items.push({ code: 'OMEN', text: `전조 관찰 — ${omens[day % omens.length]}`, tone: 'caution' });
     const wanted = root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted || [];
     if (wanted.length) {
       const top = wanted[day % wanted.length];
@@ -548,14 +500,6 @@
         h('div.tc-home-ticker-track', null, row(false), row(true))
       ),
       h('a.tc-home-ticker-more', { href: PC.href('terminal-home', 'now'), onclick: openNotice }, '공시 전체', h('i', { 'aria-hidden': 'true', text: ' ›' }))
-    );
-  }
-
-  // 오늘의 공시 안의 접는 칸
-  function noticePart(id, title, hint, body) {
-    return h('details.tc-disclosure.tc-home-notice-part', { id },
-      h('summary', null, h('span', null, h('b', { text: title }), h('small', { text: hint }))),
-      h('div.tc-disclosure-body', null, body)
     );
   }
 
@@ -981,11 +925,8 @@
         fold('tc-home-fold-civil', civil?.title || '민간 재난 방송', '권역 경보망에서 받은 방송 여섯 건과 경보색 기준', civilPanel()),
         fold('tc-home-fold-bulletin', copy().bulletins?.title || '합동 작전 공고', bulletinItem() ? `${bulletinItem().code} · ${bulletinItem().title}` : '', bulletinPanel()),
         fold('tc-home-fold-zones', '구역 판정 판', '지역 여덟 곳의 판정과 오늘의 국가 간 정세', zonePanel()),
-        // 2026-11-21 사용자 결정: 재 농도·수배 회람을 '오늘의 공시' 한 칸으로 묶었다. 요약은 위쪽 방송 띠가 흘린다(2026-12-14 공포 지수는 뺐다).
-        fold('tc-home-fold-notice', '오늘의 공시', '재 농도 기상 방송·수배 회람', h('div.tc-home-notice', null,
-          noticePart('tc-home-notice-ash', copy().ashWeather?.title || '재 농도 기상 방송', `권역 ${copy().ashWeather?.regions?.length || 0}곳과 오늘의 하늘`, ashPanel()),
-          noticePart('tc-home-notice-wanted', copy().wanted?.title || '수배 회람', `호출명 ${root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted?.length || 0}개`, wantedPanel())
-        )),
+        // 2026-12-14 사용자 결정: 공포 지수·둑시장 시세·재 농도 기상 방송을 빼서 '오늘의 공시'에는 수배 회람만 남았다. 칸 이름을 수배 회람으로 바꿨다.
+        fold('tc-home-fold-notice', copy().wanted?.title || '수배 회람', `호출명 ${root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted?.length || 0}개`, wantedPanel()),
         fold('tc-home-fold-ops', '작전 기록', `작전 ${counts().ops}건의 마지막 기록`, live.ops)
       ),
       h('p.tc-home-foot.tc-full-only', null, h('span', { text: 'PC-03' }), h('b', { text: 'NO EXTERNAL HANDSHAKE' }))

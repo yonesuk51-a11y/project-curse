@@ -153,9 +153,9 @@ export default function verifyMap({add,read,context,app,historyIds,archiveIds,op
   check('world-city-map-points-history-links-and-explicit-missing',()=>{
     const {c,host,screen}=screenHarness(context,source,stateSource),cities=c.ProjectCurseWorldHistoryData.worldFramework.cities;
     const positions=c.ProjectCurseMapScreenData.cityMapPositions,markers=c.ProjectCurseMapRoom.markers;
-    const mapRegions={karven:'europe',maroa:'southamerica',tama:'eastasia',ostal:'europe'};
-    // 2026-11-22: 넷째 도시 오스탈 배양시를 더해 셋에서 넷이 됐다.
-    assert.equal(cities.map(city=>city.id).sort().join('|'),'karven|maroa|ostal|tama');
+    const mapRegions={karven:'europe',maroa:'southamerica'};
+    // 2026-11-22: 넷째 도시 오스탈 배양시를 더해 셋에서 넷이 됐다. 2026-12-14 사용자 결정으로 다마·오스탈을 빼서 둘.
+    assert.equal(cities.map(city=>city.id).sort().join('|'),'karven|maroa');
     for(const city of cities){
       const position=positions[city.id];assert.ok(position,city.id+' missing position');assert.equal(position.region,mapRegions[city.id],city.id+' wrong map region');
       assert.ok(position.x>=0&&position.x<=1200&&position.y>=0&&position.y<=620,city.id+' outside world map');
@@ -164,7 +164,7 @@ export default function verifyMap({add,read,context,app,historyIds,archiveIds,op
       assert.ok(overview&&Math.hypot(overview.x-position.x,overview.y-position.y)>95,city.id+' overlaps a mobile overview marker');
     }
     screen.show([],c.PCApp);
-    const points=host.querySelectorAll('.tc-map-city-point[data-city-id]');assert.equal(points.length,4);
+    const points=host.querySelectorAll('.tc-map-city-point[data-city-id]');assert.equal(points.length,2);
     for(const city of cities){
       const point=host.querySelector('[data-city-id="'+city.id+'"]');assert.ok(point,city.id+' missing point');
       assert.equal(point.dataset.contact,'city-'+city.id,city.id+' wrong contact id');assert.equal(point.attrs.href,'#map-room/city/'+city.id,city.id+' wrong map path');
