@@ -536,7 +536,6 @@
 
   // 리버스 아래의 삶(2026-11-21 사용자 결정) — zoneLife·worldOrder·fieldCulture 52항목을 주제 일곱 갈래로 보인다.
   // 항목마다 한 줄 훅과 문서 모양을 먼저 보이고, 본문은 접는다(전체 보기에서는 펼친 채로 그린다). 끝에 이어지는 기록을 단다.
-  const SIGNAL_AT = { 'sacrifice-list': 'sig-2', 'broadcast-announcer': 'sig-6' };
 
   // 무대 도시(2026-11-21 사용자 결정) — 카르벤 격리시, 마로아 자치시
   function cities() {
@@ -583,7 +582,6 @@
   const freshLife = () => new Set(root.PCUpdates?.fresh?.('life') || []);
 
   function lifeItem(item, titles, fresh) {
-    const signal = SIGNAL_AT[item.id];
     return h('li.tc-hist-life', { id: `tc-ref-${item.id}` },
       h('header', null, h('b', { text: item.title }), h('span.tc-hist-life-tags', null, fresh?.has(item.id) ? PC.tag('새', 'evidence') : null, verdictTag(item.grade))),
       item.hook ? h('p.tc-hist-hook', { text: item.hook }) : null,
@@ -599,7 +597,6 @@
           stageGrid(item.stages, `${item.title} 단계`),
           wantedList(item.wanted),
           (item.tables || []).map((table) => refTable(table)),
-          signal ? PC.signalMark?.(signal) : null,
           manualLink(item.manualSection),
           // 2026-11-22 사용자 결정: 메타 설명(현실에서 따온 것, 자캐에 쓰는 법)은 기록 본문과 따로 '자캐에 쓰기' 줄로
           item.tip ? h('p.tc-hist-tip', null, h('b', { text: '자캐에 쓰기' }), h('span', { text: item.tip })) : null,
@@ -680,7 +677,7 @@
   }
 
   // 무대 도시(2026-11-21 사용자 추천안 승인) — 구역 판정 이름은 zoneGrading에서 읽는다. 소문은 소문 표지를 단다.
-  // 카르벤에는 수신 조각과 2041 항구구 기록 링크가 붙는다.
+  // 카르벤에는 2041 항구구 기록 링크가 붙는다.
   function cityBody(city) {
     const framework = chronology()?.worldFramework || {};
     if (!city) return PC.missing('CITY FILE MISSING', 'worldFramework.cities', '도시 기록이 없습니다.');
@@ -702,7 +699,6 @@
           h('p', { text: district.note })
         );
       })),
-      city.id === 'karven' ? PC.signalMark?.('sig-4') : null,
       city.record ? h('p.tc-hist-city-record', null, recordIndex >= 0
         ? h('a', { href: PC.href('history', city.record) }, `연표 기록 — ${records()[recordIndex].title}`, h('i', { 'aria-hidden': 'true', text: ' ›' }))
         : h('span.is-missing', { text: `${city.record} (기록 없음)` })) : null,

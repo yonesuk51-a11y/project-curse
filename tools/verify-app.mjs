@@ -112,7 +112,7 @@ add('history-sixty-four-records', historyIds.length === 66, historyIds.length);
   const dock = app.split('<ol class="tc-dock-list">')[1]?.split('</ol>')[0] || '';
   add('shell-three-sections-and-onboarding', (dock.match(/data-tc-group="/g) || []).length === 3 && ['char', 'world', 'data'].every((g) => dock.includes('data-tc-group="' + g + '"')) && core.includes('function groupOf(') && core.includes("const plain = !location.hash || location.hash === '#terminal-home'") && core.includes('PCUpdates?.first?.()') && G?.hub?.forms?.length === 6 && G?.welcome?.steps?.length === 3 && home.includes('function renderWelcome') && home.includes('function renderStart') && home.includes("parts[0] === 'now' ? 'index'") && home.includes('root.PCHomeTicker = () => tickerBar()') && core.includes('function tickerStrip(')); }
 // 합동 작전 공고(2026-11-21 사용자 추천안 승인) — 여덟 건, 주마다 하나. 교류용 글감이라는 표시가 있다.
-{ const B = context.ProjectCurseHomeScreen?.bulletins; add('home-joint-operation-bulletins', !!B && B.items.length === 8 && new Set(B.items.map((item) => item.code)).size === 8 && B.arc?.steps?.length === 4 && B.arc.endings?.length === 3 && B.arc.steps.every((step) => step.title && step.situation && step.roe.length >= 3 && step.prompts.length >= 3 && step.link?.route) && context.ProjectCurseHomeScreen?.prices?.items?.length === 6 && B.items.every((item) => item.title && item.place && item.situation && item.roe.length >= 3 && item.seats && item.prompts.length >= 3 && item.link?.route) && /공식 기록이 아닙니다/.test(B.note) && read('assets/app/js/screens/home.js').includes("fold('tc-home-fold-bulletin'")); }
+{ const B = context.ProjectCurseHomeScreen?.bulletins; add('home-joint-operation-bulletins', !!B && B.items.length === 8 && new Set(B.items.map((item) => item.code)).size === 8 && B.arc?.steps?.length === 4 && B.arc.endings?.length === 3 && B.arc.steps.every((step) => step.title && step.situation && step.roe.length >= 3 && step.prompts.length >= 3 && step.link?.route) && !context.ProjectCurseHomeScreen?.prices /* 둑시장 시세는 2026-12-14 사용자 결정으로 뺐다 */ && B.items.every((item) => item.title && item.place && item.situation && item.roe.length >= 3 && item.seats && item.prompts.length >= 3 && item.link?.route) && /공식 기록이 아닙니다/.test(B.note) && read('assets/app/js/screens/home.js').includes("fold('tc-home-fold-bulletin'")); }
 add('history-ids-unique', new Set(historyIds).size === historyIds.length);
 const eraIds = new Set((W?.eras || []).map((era) => era.id));
 const noEra = historyRecords.filter((record) => !eraIds.has(record.era)).map((record) => record.id);
@@ -286,22 +286,19 @@ add('history-atmosphere-hooks',
   W?.records?.['2021-10-27-vacant-seat']?.nameVariants?.length === 3 && ['2008-09-06-dead-zone-designation', '2021-10-27-vacant-seat', '2034-04-22-inland-beacon-31'].every((id) => W.records[id]?.silentZone) &&
   W.records['2019-05-14-orvina-blood-moat']?.broadcast && historyScreenSource.includes("PC.screen({ id: 'history', mount, show, hide })") &&
   read('assets/app/js/pc-core.js').includes("dataset.clockHold === 'on'") && read('assets/app/js/pc-audio.js').includes('broadcast, set'));
-// 다시 올 이유(2026-11-21 사용자 결정) — 주민 일지는 공개일 오름차순, 수신 조각 여섯은 순서가 이어지고 각 조각이 화면 한 곳에 끼어 있다.
+// 다시 올 이유(2026-11-21 사용자 결정) — 주민 일지는 공개일 오름차순. 수신 조각은 2026-12-14 사용자 결정으로 뺐다(자료·화면 표시·코어 함수가 남지 않았는지 본다).
 // 판정 서명 연습은 사례마다 판독값이 칸 수와 맞고 서명·보류 뒤 이야기가 모두 있다. 세계 기록은 #history/ref/<id>로 항목에 바로 간다.
-const homeSignal = homeScreen?.signal;
 const diaryEntries = context.ProjectCurseWorldHistoryData?.worldFramework?.cities?.find((city) => city.id === 'karven')?.diary?.entries || [];
 const drillSection = (context.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections || []).find((section) => section.title === '자동 판정 서명 연습');
 const returnScreenSources = ['home', 'history', 'manual'].map((name) => read(`assets/app/js/screens/${name}.js`)).join(' ');
 add('return-reasons-diary-signal-drill',
   diaryEntries.length === 12 && diaryEntries.every((entry, i, all) => entry.id && /^\d{4}-\d{2}-\d{2}$/.test(entry.release) && entry.lines?.length >= 2 && (!i || entry.release >= all[i - 1].release)) &&
-  // 본 방송 여섯 + 빈 자리의 밤에만 잡히는 덧붙은 조각 하나(epilogue)
-  homeSignal?.fragments?.length === 7 && homeSignal.fragments.filter((item) => item.epilogue).length === 1 && homeSignal.fragments.every((item, i) => item.order === i + 1 && item.text && item.screen) &&
+  !homeScreen?.signal && !homeScreen?.prices && !/signalMark/.test(returnScreenSources) && !read('assets/app/js/pc-core.js').includes('signalMark') &&
   Boolean(context.ProjectCurseHomeScreen?.feasts?.length === 4 && context.ProjectCurseHomeScreen.feasts.every((feast) => /^\d{2}-\d{2}$/.test(feast.md) && feast.name && feast.faction) && context.ProjectCurseHomeScreen.feasts.filter((feast) => feast.special).every((feast) => feast.broadcast?.length >= 3)) &&
-  returnScreenSources.includes("function feastPanel()") && returnScreenSources.includes("fragments?.find((item) => item.epilogue)") &&
-  homeSignal.fragments.filter((item) => !item.epilogue).every((item) => (returnScreenSources.match(new RegExp(`'${item.id}'`, 'g')) || []).length === 1) &&
-  Boolean(homeSignal.limit && homeScreen?.daily?.title) &&
+  returnScreenSources.includes("function feastPanel()") &&
+  Boolean(homeScreen?.daily?.title) &&
   drillSection?.drill?.cases?.length === 6 && drillSection.drill.cases.every((item) => item.readings?.length === drillSection.drill.columns.length && item.machine && item.signed && item.held) &&
-  historyScreenSource.includes("id === 'ref'") && historyScreenSource.includes('function openRef(') && read('assets/app/js/pc-core.js').includes('signalMark,'));
+  historyScreenSource.includes("id === 'ref'") && historyScreenSource.includes('function openRef('));
 // 화면 파일 안에서 같은 이름의 함수 선언이 두 번 나오면 뒤의 것이 앞의 것을 조용히 덮어쓴다(2026-11-21 상황판 signalPanel 사고). 화면마다 이름이 하나여야 한다.
 const duplicateScreenFunctions = ['home', 'history', 'manual', 'manual-card'].flatMap((name) => {
   const names = [...read(`assets/app/js/screens/${name}.js`).matchAll(/^ {2}function\s+([A-Za-z0-9_$]+)\s*\(/gm)].map((match) => match[1]);

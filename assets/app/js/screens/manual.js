@@ -382,7 +382,6 @@
         h('li', null, h('b', { text: step }), h('span', { text: duty }))
       )),
       list(sec.items),
-      PC.signalMark?.('sig-5'),
       sec.warning ? h('div.tc-note.tc-note--caution', null, bi('NOTE', '참고'), h('p', { text: sec.warning })) : null
     ], { slug: 'checkpoint' });
   }
@@ -1542,7 +1541,7 @@
           entryPanels(),
           teamPanel(),
           h('div.tc-man-pair', null,
-            rulePanel('역류 경보와 대피', 'BACKFLOW SIREN', 'backflow', 'SHELTER DOOR', '대피소 문', PC.signalMark?.('sig-3')),
+            rulePanel('역류 경보와 대피', 'BACKFLOW SIREN', 'backflow', 'SHELTER DOOR', '대피소 문'),
             rulePanel('청소조 노출 한도', 'CLEANUP CREW', 'cleanup', 'SENTENCE CREDIT', '감경 계산')
           ),
           linesPanel(),
