@@ -627,7 +627,9 @@
     const lines = Array.from({ length: REPORT_ROWS }, (_, i) => saved.lines?.[i] || {});
     const form = h('form.tc-man-form', { onsubmit: (event) => event.preventDefault() },
       sheetField('작전명', sheetInput('op', saved.op, 30), '예: 셋째 역 재진입'),
-      sheetField('일시', sheetInput('date', saved.date, 24, { placeholder: '예: 2042.03.14 23:00' })),
+      // 2026-12-14 사용자 승인 — 일시는 DTG(일·시·분·시간대·월·연)로 쓸 수 있고, 좌표는 MGRS 꼴로 적는다.
+      sheetField('일시', sheetInput('date', saved.date, 24, { placeholder: '예: 141400ZMAR42' }), 'DTG — 일·시·분, 시간대(Z는 세계 표준시), 월, 연도. 2042.03.14 23:00처럼 써도 된다.'),
+      sheetField('좌표', sheetInput('grid', saved.grid, 24, { placeholder: '예: 52SCG 1234 5678' }), '숫자 여덟 자리면 10m 정밀도. 줄일 때는 반올림하지 않고 끝자리를 자른다.'),
       sheetField('장소', sheetSelect('place', [['', '선택'], ...(forms.reportPlaces || []).map((p) => [p, p])], saved.place || '')),
       sheetField('분대 호출부호', sheetInput('squad', saved.squad, 24)),
       h('div.tc-man-counts', null,
@@ -654,7 +656,7 @@
       const d = new FormData(form);
       const num = (n) => { const t = String(d.get(n) ?? '').trim(); return t === '' ? '' : String(Math.max(0, Math.min(99, Math.round(Number(t)) || 0))); };
       return {
-        op: String(d.get('op') || '').trim(), date: String(d.get('date') || '').trim(), place: d.get('place') || '', squad: String(d.get('squad') || '').trim(),
+        op: String(d.get('op') || '').trim(), date: String(d.get('date') || '').trim(), grid: String(d.get('grid') || '').trim(), place: d.get('place') || '', squad: String(d.get('squad') || '').trim(),
         out: num('out'), back: num('back'),
         lines: Array.from({ length: REPORT_ROWS }, (_, i) => ({ time: String(d.get(`t${i}`) || '').trim(), kind: d.get(`k${i}`) || '', text: String(d.get(`x${i}`) || '').trim() })),
         ammo: String(d.get('ammo') || '').trim(), damage: String(d.get('damage') || '').trim(), result: String(d.get('result') || '').trim(), grade: d.get('grade') || ''
@@ -668,6 +670,7 @@
         `■ 교전 보고 — ${v.op || blank}`,
         `일시     : ${v.date || blank}`,
         `장소     : ${v.place || blank}`,
+        ...(v.grid ? [`좌표     : ${v.grid}`] : []),
         `분대     : ${v.squad || blank}`,
         `인원     : 출발 ${v.out || '—'} / 귀환 ${v.back || '—'}${mismatch ? ' — 계수 불일치, S.I.D 분리 심사' : ''}`,
         '— 현장 시각 —',
@@ -1060,7 +1063,7 @@
     update();
     Card?.fontsReady().then(draw);
     return panel('SQUAD ROSTER', '분대 편성표', [
-      h('p.tc-man-lead', { text: '여러 사람의 자캐를 한 분대로 묶는다. 자리마다 호출부호와 이름을 넣는다. 자리는 교범의 현장조 편성을 따른다.' }),
+      h('p.tc-man-lead', { text: '여러 사람의 자캐를 한 분대로 묶는다. 자리마다 호출부호와 이름을 넣는다. 자리는 교범의 현장조 편성을 따른다. 현장조 하나가 다섯 자리이고, 현장조 둘이 분대, 분대 셋과 본부가 소대(30~40명)다. 사람이 다섯을 넘으면 편성표를 두 장 쓰고 같은 분대 호출부호 뒤에 1조·2조를 붙인다.' }),
       sheetShell('SQUAD ROSTER', form, preview, canvas, save, '편성표 복사')
     ], { slug: 'squad', open: false });
   }
