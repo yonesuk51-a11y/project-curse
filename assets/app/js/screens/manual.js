@@ -1007,7 +1007,7 @@
             h('b', { text: i === 5 ? `${seat} (선택)` : seat }),
             h('input', { name: `c${i}`, type: 'text', maxlength: '20', autocomplete: 'off', placeholder: '호출부호', 'aria-label': `${seat} 호출부호`, value: s.callsign || '' }),
             h('input', { name: `n${i}`, type: 'text', maxlength: '20', autocomplete: 'off', placeholder: '이름', 'aria-label': `${seat} 이름`, value: s.name || '' }),
-            h('input', { name: `o${i}`, type: 'text', maxlength: '30', autocomplete: 'off', placeholder: i === 5 ? '예: 등록 길손' : '한 줄', 'aria-label': `${seat} 비고`, value: s.note || '' })
+            h('input', { name: `o${i}`, type: 'text', maxlength: '30', autocomplete: 'off', placeholder: i === 5 ? '예: 등록 길잡이' : '한 줄', 'aria-label': `${seat} 비고`, value: s.note || '' })
           );
         }),
         h('small', { text: arrivals ? '협력원은 다섯 자리 밖의 여섯 번째 자리다. 등록 도래자가 맡는다. 계수는 "다섯과 하나"로 센다.' : '' })
@@ -1116,7 +1116,7 @@
       field('배치선', select('line', [['', '선택'], ...LINES.map(([line, unit]) => [line, unit ? `${line} — ${unit}` : line])], saved.line || '')),
       field('분류', select('class', classOptions, saved.class || ''), '괴이는 등록 대상이 아니다.'),
       field('발현 경로', select('source', sourceOptions, saved.source || ''), '능력자만 적는다. 대가는 교범 기준으로 자동으로 적힌다.'),
-      arrivals ? field('종족', select('race', raceOptions, saved.race || ''), '도래자만 적는다. 머무는 대가는 세계 기록대로 자동으로 적힌다.') : null,
+      arrivals ? field('분류', select('race', raceOptions, saved.race || ''), '도래자만 적는다. 머무는 대가는 세계 기록대로 자동으로 적힌다.') : null,
       field('출신', select('origin', originOptions, saved.origin || ''), '자캐 설정 안내의 출신 목록. 고르면 등록증에 한 줄 들어간다.'),
       field('능력 등급', select('grade', gradeOptions, saved.grade || ''), '등급은 세기가 아니라 얼마나 지켜볼지다.'),
       field('소능력', select('minor', minorOptions, saved.minor || ''), '작은 능력 하나. 대가는 교범 표대로 자동으로 적힌다.'),
@@ -1345,7 +1345,7 @@
         cls: race ? `도래자 · ${race.name}` : className(v),
         source: source?.name || (race ? `${race.name} — ${race.power}` : ''),
         cost: source?.cost || race?.cost || '',
-        sourceLabel: race ? '종족' : '',
+        sourceLabel: race ? '분류' : '',
         tag: tagRow?.[0] || '',
         tagNote: tagRow?.[1] || '',
         origin: v.origin || '',

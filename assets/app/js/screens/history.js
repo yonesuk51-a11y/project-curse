@@ -269,7 +269,7 @@
       h('p', { text: a.rule }),
       kv(a.distinctions),
       h('div.tc-note.tc-note--caution', null, h('b', { text: '머무는 대가' }), h('p', { text: a.cost })),
-      h('div.tc-hist-parts', { 'aria-label': '도래자 종족' }, a.races.map((race) => h('details.tc-disclosure.tc-hist-sub', { id: `tc-ref-arrival-${race.id}` },
+      h('div.tc-hist-parts', { 'aria-label': '도래자 분류' }, a.races.map((race) => h('details.tc-disclosure.tc-hist-sub', { id: `tc-ref-arrival-${race.id}` },
         h('summary', null, h('span', null, h('b', { text: race.name }), h('small', { text: race.look }))),
         h('div.tc-disclosure-body', null,
           kv([['힘', race.power], ['약속', race.bind], ['대가', race.cost], ['주로 보이는 곳', race.region], ['협력', race.work]]),
@@ -287,7 +287,7 @@
         h('li', null, h('b', { text: deal.who }), verdictTag(deal.grade), h('p', { text: deal.text }))
       )),
       h('details.tc-disclosure.tc-hist-sub', { id: 'tc-ref-arrival-district' },
-        h('summary', null, h('span', null, h('b', { text: a.district.title }), h('small', { text: '메밀묵 가게, 씨름판, 등록부 창구' }))),
+        h('summary', null, h('span', null, h('b', { text: a.district.title }), h('small', { text: '등록부 창구, 기억지기의 집, 갱신 줄' }))),
         h('div.tc-disclosure-body', null,
           h('p', { text: a.district.text }),
           h('ul.tc-hist-signs', null, a.district.scenes.map((line) => h('li', { text: line })))
@@ -835,7 +835,7 @@
     return h('div.tc-hist-refs', null,
       item('WORLD RULES', '세계의 기본 규칙', '존재 구분·발현 대가·몸과 죽음의 규칙·도래자', h('div.tc-hist-parts', null,
         frameworkBody(),
-        sub('도래자 — 건너와 머무는 이들', '도깨비·길손·맡은이·산손·물손·재지기, 이름 계약', arrivalsBody())
+        sub('도래자 — 건너와 머무는 이들', '길잡이·기억지기·잠수꾼, 이름 계약', arrivalsBody())
       )),
       item('LAND AND STATES', '땅과 나라', '구역 판정·국가 간 정세·방어선·교전·그늘의 조직', h('div.tc-hist-parts', null,
         sub('구역 판정과 존의 층', '여섯 판정·일곱 층·세 이름', zoneBody()),
@@ -1237,7 +1237,9 @@
     root.clearTimeout(refTimer);
     refNotice?.replaceChildren();
     root.document.querySelectorAll('.tc-hist-refs .is-target').forEach((el) => el.classList.remove('is-target'));
-    const target = id ? root.document.getElementById(`tc-ref-${id}`) : null;
+    // 2026-12-14 오컬트 갈래 정리로 합치거나 뺀 항목의 옛 주소는 이어받은 항목으로 연다.
+    const alias = chronology()?.worldFramework?.refAliases?.[id];
+    const target = id ? root.document.getElementById(`tc-ref-${alias || id}`) : null;
     if (!target) {
       refNotice?.append(PC.missing('REFERENCE NOT FOUND', `history/ref/${id || ''}`, '세계 기록에 이 항목이 없습니다.'));
       return;

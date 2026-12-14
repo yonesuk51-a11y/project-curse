@@ -318,20 +318,12 @@
       },
       // 2026-11-22 사용자 승인 — 정사에 기록된 도래자와 프리윌 호송 매복 인물 셋
       {
-        id: 'arrival-guide-register-001', name: '등록부 제1호 길손', group: 'arrivals-freewill',
-        role: '도래자(길손) / U.A.C 도래자 등록부 제1호', status: 'unknown', certainty: 'listed', registerYear: '2016',
+        id: 'arrival-guide-register-001', name: '등록부 제1호 길잡이', group: 'arrivals-freewill',
+        role: '도래자(길잡이) / U.A.C 도래자 등록부 제1호', status: 'unknown', certainty: 'listed', registerYear: '2016',
         unit: 'U.A.C 도래자 등록부',
         overview: '2016년 대흑림 성채 문 앞에 나타난 도래자다. 처음으로 이름 계약을 맺고, 성채 피난로를 안내하는 일을 맡았다. 맡긴 이름은 등록부에 봉인됐다. 그래서 여기에는 이름 대신 등록 번호를 적었다.',
         affiliations: [{ key: 'uac', label: 'U.A.C', role: '도래자 등록부 제1호', certainty: 'listed' }],
         limits: ['측량대 장비를 어떻게 얻었는지는 확인되지 않았다.', '지금까지 몇 개의 길을 잊었는지는 알려지지 않았다.']
-      },
-      {
-        id: 'lantern-alley-memilmuk-owner', name: '등불 골목 메밀묵집 주인', group: 'arrivals-freewill',
-        role: '도래자(도깨비) / 메밀묵집 주인·씨름판 심판', status: 'active', certainty: 'partial', registerYear: '비공개',
-        unit: '카르벤 항구구 등불 골목',
-        overview: '등불 골목에서 메밀묵 가게를 하는데, 값은 내기로 받는다. 골목 끝 씨름판에서는 심판을 본다. 웃음이 줄었다는 이웃 진술이 있다.',
-        affiliations: [{ key: 'uac', label: 'U.A.C', role: '도래자 등록', certainty: 'listed' }],
-        limits: ['웃음이 줄었다는 평가는 이웃 진술로만 남아 있다.', '등록 해와 맡긴 이름은 등록부에 기록돼 있으나 공개되지 않는다.']
       },
       {
         id: 'eimund-varkel', name: '에이문드 바르켈', group: 'arrivals-freewill',
