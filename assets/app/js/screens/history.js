@@ -731,7 +731,9 @@
   function testimonyBody() {
     const oral = chronology()?.worldFramework?.oralTestimony;
     if (!oral) return PC.missing('ORAL TESTIMONY MISSING', 'worldFramework.oralTestimony', '구술 증언집 데이터가 없습니다.');
-    const life = chronology()?.worldFramework?.zoneLife?.items || [];
+    // 2026-12-14: 증언이 가리키는 항목은 삶 항목 세 묶음 어디에나 있을 수 있다.
+    const fw = chronology()?.worldFramework || {};
+    const life = [...(fw.zoneLife?.items || []), ...(fw.worldOrder?.items || []), ...(fw.fieldCulture?.items || [])];
     return h('div.tc-hist-ref', null,
       h('div.tc-hist-ref-lead', null,
         h('p', { text: oral.rule }),

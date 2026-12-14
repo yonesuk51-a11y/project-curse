@@ -19,7 +19,7 @@
     {id:'uac',label:'U.A.C',short:'U.A.C',code:'UAC',tone:'institution',factionKeys:['uac']},
     {id:'syndicate',label:'신디케이트',short:'신디케이트',code:'SYN',tone:'rogue',factionKeys:['syndicate']},
     {id:'ushinoda',label:'우시노다교',short:'우시노다',code:'USH',tone:'cult',factionKeys:['ushinoda']},
-    {id:'haiman',label:'하이문',short:'하이문',code:'HYM',tone:'rogue',factionKeys:['haimun']}
+    {id:'haiman',label:'하이먼',short:'하이먼',code:'HYM',tone:'rogue',factionKeys:['haimun']}
   ];
   const groups=legacyGroups.map(group=>({...group,...(remakeSource?.groupOverrides?.[group.id]||{})}));
 
@@ -83,12 +83,12 @@
       limits:['능력과 지휘 범위, 유니온과의 관계는 기록되지 않았다.','20대 후반에서 30대 초반으로 보이는 얼굴은 특수한 힘으로 유지된다. 그 힘이 무엇이고 무엇으로 값을 치르는지는 남지 않았다.']
     },
     {
-      id:'sakuma-yuta',name:'사쿠마 유타',aliases:['레드 마우스'],group:'fhc-ark',secondaryGroups:['haiman'],role:'U.A.C 정보원 / 하이문 리더',status:'active',certainty:'partial',
-      overview:'F.H.C-아크 구간에서는 U.A.C 정보원으로 기재된다. 하이문 구간에서는 “레드 마우스”라는 이름의 리더이자 오리진 실험체로 기재된다. 두 기록은 동일 인물을 가리키는 것으로 직접 연결돼 있다.',
+      id:'sakuma-yuta',name:'사쿠마 유타',aliases:['레드 마우스'],group:'fhc-ark',secondaryGroups:['haiman'],role:'U.A.C 정보원 / 하이먼 리더',status:'active',certainty:'partial',
+      overview:'F.H.C-아크 구간에서는 U.A.C 정보원으로 기재된다. 하이먼 구간에서는 “레드 마우스”라는 이름의 리더이자 오리진 실험체로 기재된다. 두 기록은 동일 인물을 가리키는 것으로 직접 연결돼 있다.',
       affiliations:[
         {key:'uac',label:'U.A.C',role:'정보원',certainty:'listed'},
         {key:'fhc',label:'F.H.C-아크',role:'잠입·전향 경위 미확인',certainty:'partial'},
-        {key:'haimun',label:'하이문',role:'리더 / 레드 마우스',certainty:'listed'}
+        {key:'haimun',label:'하이먼',role:'리더 / 레드 마우스',certainty:'listed'}
       ],
       capabilities:['겜블러 표기','오리진 실험체'],
       notes:['“진정한 힘을 목도한 주군을 모시기로 한다”는 동기 문구가 남아 있다.'],

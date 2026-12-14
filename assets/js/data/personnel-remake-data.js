@@ -16,7 +16,7 @@
     uac:{label:'U.A.C 중앙조정국',short:'중앙조정국',code:'UAC',tone:'institution'},
     syndicate:{label:'S.O.N 레드울프망',short:'레드울프망',code:'RWN',tone:'rogue'},
     ushinoda:{label:'우시노다 사도석 주장자',short:'사도석',code:'USH',tone:'cult'},
-    haiman:{label:'P.O.H 하이문 회랑',short:'하이문 회랑',code:'HYM',tone:'rogue'}
+    haiman:{label:'P.O.H 하이먼 회랑',short:'하이먼 회랑',code:'HYM',tone:'rogue'}
   };
 
   const records={
@@ -30,8 +30,8 @@
     'alma-koenig':{name:'콘라트 발렌',unit:'유니온 제3잔존시설',recordFunction:'중앙 지휘가 끊긴 F.H.C 시설을 독립 피난소로 바꾸려 한 관리자.',incident:'2021 서브매서커 이전 지휘권 분리의 선행 사례'},
 
     'ezekiel-kalp':{name:'엘리아스 카르프',unit:'아크 제2회수구역',role:'아크 회수구역장',recordFunction:'연구 자산 회수와 생존자 구조를 같은 명령서에 넣은 지휘관.',incident:'2006 북해 회수선 실종사건'},
-    // 2026-09-24 사용자 설정글 반영: 이름을 사쿠마 유타로 되돌리고 전직 형사·U.A.C 정보원 출신·현 하이문 리더로 적는다.
-    'sakuma-yuta':{name:'사쿠마 유타',unit:'하이문 리더 / 전 U.A.C 정보원',role:'전향 정보원 / 레드 마우스',recordFunction:'전직 형사이자 U.A.C 정보원 출신. 우시노다교의 힘에 매료돼 조직을 등졌고, 교단에 사람과 물자를 대며 그 힘에 다가가려 한다.',incident:'1989 도쿄 기록 및 2006 오리진 실험체 탈출'},
+    // 2026-09-24 사용자 설정글 반영: 이름을 사쿠마 유타로 되돌리고 전직 형사·U.A.C 정보원 출신·현 하이먼 리더로 적는다.
+    'sakuma-yuta':{name:'사쿠마 유타',unit:'하이먼 리더 / 전 U.A.C 정보원',role:'전향 정보원 / 레드 마우스',recordFunction:'전직 형사이자 U.A.C 정보원 출신. 우시노다교의 힘에 매료돼 조직을 등졌고, 교단에 사람과 물자를 대며 그 힘에 다가가려 한다.',incident:'1989 도쿄 기록 및 2006 오리진 실험체 탈출'},
     reiki:{name:'아마미야 레이',unit:'아크 공간감응 정찰조',recordFunction:'길을 찾을수록 자신의 공간 기억을 잃은 정찰원의 기록.',incident:'2005 아크 제7창고 선행정찰',abilitySource:'리버스 생존 후 공간감응',abilityCost:'감지한 길 하나마다 아는 장소의 기억이 하나씩 흐려짐'},
 
     baranto:{name:'마테오 오르테가',unit:'N.H.C 제4봉쇄군 사령부',role:'제4봉쇄군 사령관',recordFunction:'승리보다 봉쇄선 유지와 철수 결정을 책임지는 현장 지휘관.',incident:'2006 북부 차단선 재편',abilitySource:'선천 생기 / 태양계 활성',abilityCost:'회복을 앞당길수록 그 뒤에 체온과 면역력이 급격히 떨어짐'},
@@ -52,7 +52,7 @@
   };
 
   // 2026-09-25 사용자 채택 인물 사진 — 2006년 명부 중 사쿠마 유타·마커스 콜만. 원작자 설정화의 외형을 따른 인물 재구성.
-  records['sakuma-yuta'].visual={src:'assets/resources/derived/sakuma-yuta-portrait-concept-v1.png',className:'RECONSTRUCTED',label:'PORTRAIT RECONSTRUCTION / 인물 재구성',alt:'검은 정장과 넥타이의 사쿠마 유타가 어두운 은신처 의자에 비스듬히 앉아 민무늬 동전 하나를 들고 옅게 웃는다.',caption:'1989년 기록 표지의 인상을 따라 그렸다. 지금의 거점과 하이문 안에서 어디까지 지휘하는지는 알 수 없다.'};
+  records['sakuma-yuta'].visual={src:'assets/resources/derived/sakuma-yuta-portrait-concept-v1.png',className:'RECONSTRUCTED',label:'PORTRAIT RECONSTRUCTION / 인물 재구성',alt:'검은 정장과 넥타이의 사쿠마 유타가 어두운 은신처 의자에 비스듬히 앉아 민무늬 동전 하나를 들고 옅게 웃는다.',caption:'1989년 기록 표지의 인상을 따라 그렸다. 지금의 거점과 하이먼 안에서 어디까지 지휘하는지는 알 수 없다.'};
   records['mason'].visual={src:'assets/resources/derived/mason-portrait-concept-v1.png',className:'RECONSTRUCTED',label:'PORTRAIT RECONSTRUCTION / 인물 재구성',alt:'긴 흑발과 전술 조끼의 메이슨이 도시 시설 창가에서 저격총을 세워 들고 있으며 얼굴 한쪽에서 여러 눈이 박힌 검붉은 잉크가 뒤로 퍼진다.',caption:'투시가 어떻게 작동하는지, 대가가 어디까지인지는 기록에 없다.'};
   // 2026-09-25 사용자 채택 — 인상착의 기록이 없는 네 사람의 기록 기반 인물 재구성(콘라트 발렌 A, 알렉세이 프루신 B, 루시앙 유진 A, 우로 카인 B).
   records['alma-koenig'].visual={src:'assets/resources/derived/alma-koenig-portrait-concept-v1.png',className:'RECONSTRUCTED',label:'PORTRAIT RECONSTRUCTION / 인물 재구성',alt:'어두운 연구시설 회의실에서 긴 코트를 팔에 걸친 콘라트 발렌이 탁자 위 테이프 녹음기의 빠진 전원 플러그를 내려놓는다.',caption:'인상착의 기록이 없어 기록된 나이·직책·습관으로 겉모습을 짐작해 그렸다. 실제 회의 시각과 참석자, 피난소 전환을 마쳤는지는 남지 않았다.'};

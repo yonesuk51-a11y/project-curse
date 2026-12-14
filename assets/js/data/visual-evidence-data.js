@@ -174,7 +174,7 @@
       assetId:'VEA-PER-KNV-01',className:'RECONSTRUCTED',source:'인물 기록(kenevin)과 원작자 인물 설정화 기반 인물 재구성',date:'2026-09-25',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'원작자 인물 설정화의 외형을 따른 인물 재구성이다. 기사가 어떻게 이질적 존재로 바뀌었는지, 지금 어디 있는지는 밝혀지지 않았다.'
     }),
     'assets/resources/derived/sakuma-yuta-portrait-concept-v1.png':Object.freeze({
-      assetId:'VEA-PER-SKM-01',className:'RECONSTRUCTED',source:'인물 기록(sakuma-yuta)과 원작자 인물 설정화 기반 인물 재구성',date:'2026-09-25',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'원작자 인물 설정화의 외형을 따른 인물 재구성이다. 1989년 기록 표지의 인상을 따른다. 지금의 거점과 하이문 안에서 어디까지 지휘하는지는 알 수 없다.'
+      assetId:'VEA-PER-SKM-01',className:'RECONSTRUCTED',source:'인물 기록(sakuma-yuta)과 원작자 인물 설정화 기반 인물 재구성',date:'2026-09-25',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'원작자 인물 설정화의 외형을 따른 인물 재구성이다. 1989년 기록 표지의 인상을 따른다. 지금의 거점과 하이먼 안에서 어디까지 지휘하는지는 알 수 없다.'
     }),
     'assets/resources/derived/mason-portrait-concept-v1.png':Object.freeze({
       assetId:'VEA-PER-MSN-01',className:'RECONSTRUCTED',source:'인물 기록(mason)과 원작자 인물 설정화 기반 인물 재구성',date:'2026-09-25',integrity:'INTERPRETIVE RECONSTRUCTION',originalState:'missing',handling:'원작자 인물 설정화의 외형을 따른 인물 재구성이다. 투시가 어떻게 작동하는지, 대가가 어디까지인지는 기록에 없다.'

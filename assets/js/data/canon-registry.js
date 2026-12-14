@@ -55,7 +55,7 @@
 
   const factions={
     uac:{
-      name:'U.A.C',sub:'United Nations Anomaly Containment',cat:'독립기관',
+      name:'U.A.C',sub:'Unified Anomaly Command',cat:'독립기관',
       status:'가동 / 초국가 집행',zone:'국제 이상현상 대응권',risk:'관할 충돌 / 정보 독점',
       summary:'아이반 레스작의 비밀 감시망에서 출발해 1993년 11월 2일 공식 기관이 됐다. 나라를 넘어 움직이는 조정기관이다. 나라의 기관과 독립 대응조직 사이에서 법적 접근권과 통행, 정보와 자산이 오가게 한다.',
       roles:['이상현상 구역 등급 판정','국경 간 격리 명령과 통행권 승인','기관 간 정보·자산·작전 조율','민간 공개 범위와 기록 접근권 관리'],
@@ -196,7 +196,7 @@
 
   root.ProjectCurseCanon=freeze({
     version:'5.54.0',
-    official:{uacEnglish:'United Nations Anomaly Containment',syndicateEnglish:'Shadow Of Nemesis',haimunEnglish:'Power Of Haimun'},
+    official:{uacEnglish:'Unified Anomaly Command',nhcEnglish:'Neutral Hazard Command',sidEnglish:'Special Investigation Division',fhcEnglish:'Frontier Holdings Consortium',syndicateEnglish:'Shadow Of Nemesis',syndicateUacEnglish:'Syndicate Of Nations',haimunEnglish:'Power Of Haimun'},
     geography,
     geographyRules,
     ushinodaHierarchy:{
