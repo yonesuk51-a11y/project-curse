@@ -447,8 +447,7 @@
       ),
       h('footer.tc-home-civil-foot', null,
         h('dl.tc-kv', null, kv('보낸 곳', fear.author), kv('받는 곳', fear.recipient), kv('목적', fear.purpose)),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: '이 공시의 한계' }), h('p', { text: fear.limit })),
-        link('공포 관리 행정 보기', ['history', 'ref', 'fear-office'])
+        h('div.tc-note.tc-note--caution', null, h('b', { text: '이 공시의 한계' }), h('p', { text: fear.limit }))
       )
     );
   }

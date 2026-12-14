@@ -19,8 +19,8 @@
         date: '2026-12-14',
         at: '2026-12-14T22:25:00+09:00',
         title: '원천은 리버스 하나',
-        text: '이것저것 섞여 있던 민담·괴담·무속 갈래를 정리했다. 도래자는 길잡이·기억지기·잠수꾼 셋으로, 존 안쪽 괴담은 귀환자들이 남긴 규칙 하나로 묶었다. 퇴마 면허는 민간 대응 면허가 됐다.',
-        links: [{ label: '존 안쪽에서 지키는 규칙', route: 'history', parts: ['ref', 'distance-trap'] }, { label: '민간 대응 면허', route: 'history', parts: ['ref', 'exorcist-license'] }]
+        text: '이것저것 섞여 있던 민담·괴담·무속 갈래를 정리했다. 도래자는 길잡이·기억지기·잠수꾼 셋으로 줄였다. 존 안쪽 괴담, 퇴마 면허, 배급 공사, 공포 관리 행정, 자동 판정 체계 항목은 뺐다.',
+        links: [{ label: '도래자', route: 'history', parts: ['ref', 'arrivals'] }]
       },
       {
         date: '2026-12-14',
@@ -34,7 +34,7 @@
         at: '2026-12-14T19:20:00+09:00',
         title: '파업 · 소송 · 통행증',
         text: '검문 근무자의 서명 거부 파업, 희생 구역 목록 유출 뒤의 청문회와 소송, 야간 통행증 위조와 배급 대리 대조, 사이렌을 듣고도 남는 사람들이 세계 기록에 더해졌다.',
-        links: [{ label: '자동 판정 체계', route: 'history', parts: ['ref', 'auto-verdict'] }, { label: '격리 도시 배급증', route: 'history', parts: ['ref', 'ration-card'] }]
+        links: [{ label: '격리 도시 배급증', route: 'history', parts: ['ref', 'ration-card'] }]
       },
       {
         date: '2026-12-14',
@@ -167,7 +167,7 @@
         at: '2026-11-22T00:50:00+09:00',
         title: '인조 물자와 오스탈 배양시',
         text: '곡창 지대와 멸망국을 잃은 뒤의 식탁이 실렸다. U.A.C 배급 공사, 인조 쌀, 배양 단백 블록, 인조 기호품, 진짜 음식 암시장, 배지의 원료에 관한 소문. 넷째 도시 오스탈 배양시와 교대 노동자 일지가 내일부터 하루 한 장씩 올라온다.',
-        links: [{ label: '배급 공사', route: 'history', parts: ['ref', 'ration-corp'] }, { label: '오스탈 배양시', route: 'history', parts: ['ref', 'ostal'] }]
+        links: [{ label: '오스탈 배양시', route: 'history', parts: ['ref', 'ostal'] }]
       },
       {
         date: '2026-11-22',
