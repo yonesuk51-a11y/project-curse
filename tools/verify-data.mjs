@@ -434,7 +434,7 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // D 혼합: broken-crown-branching-scenario의 데이터/매체 조건.
   add('broken-crown-branching-scenario:data',brokenCrown?.sections?.find(section=>section.branches)?.branches?.entries?.length===3&&brokenCrown?.sections?.find(section=>section.title==='6단계 작전 전개')?.table?.rows?.length===6);
   add('reconstructed-image-provenance',read('assets/resources/ASSET_REGISTRY.md').includes('RECONSTRUCTED')&&read('assets/resources/ASSET_REGISTRY.md').includes('복원 추정본')&&statSync(path('assets/resources/derived/great-black-forest_reconstructed-v1.png')).size>1_000_000&&statSync(path('assets/resources/derived/dead-zone-pilgrimage_reconstructed-v1.png')).size>1_000_000);
-  add('archive-zone-guide',restoredZone?.presentation==='guide'&&restoredZone?.sections?.length===4&&JSON.stringify(restoredZone).includes('화이트존은 그린존과 옐로우존 사이에 있는 안전 단계가 아니다')&&JSON.stringify(restoredZone).includes('Unified Anomaly Command')&&JSON.stringify(restoredZone).includes('어느 나라 정부에도 딸리지 않은 독립기관')&&!JSON.stringify(restoredZone).includes('Level 7'),`${restoredZone?.sections?.length||0} sections / ${JSON.stringify(restoredZone||{}).length} chars`);
+  add('archive-zone-guide',restoredZone?.presentation==='guide'&&restoredZone?.sections?.length===4&&JSON.stringify(restoredZone).includes('화이트존은 그린존과 옐로우존 사이에 있는 안전 단계가 아니다')&&JSON.stringify(restoredZone).includes('United Nations Anomaly Command')&&JSON.stringify(restoredZone).includes('국제연합 산하기관은 아닌 독립기관')&&!JSON.stringify(restoredZone).includes('Level 7'),`${restoredZone?.sections?.length||0} sections / ${JSON.stringify(restoredZone||{}).length} chars`);
   add('archive-redzone-not-public',!archiveRegistry.includes("id:'Redzone_881120'"));
   add('archive-restored-canon-terms',![restoredZone,restoredRedzone].some(document=>/Urban Anomaly|도시 이상현상 격리국|신디케이트|하이먼/.test(JSON.stringify(document))));
   const restoredMedia=[restoredZone?.hero,...(restoredRedzone?.sections||[]).map(section=>section.image)].filter(Boolean);
@@ -524,8 +524,8 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // A 혼합: dossiers 데이터 부재를 유지. 옛 카드 렌더러 문자열 검사는 화면 검증으로 인계.
   add('archive-no-dossiers',!('dossiers' in (archiveData||{})));
   add('archive-son-title',archiveData?.publicRecords?.some(record=>record.title==='S.O.N 비인가 장비 유통 기록')&&!archiveRegistry.includes('신디케이트 비인가 장비 유통 기록'));
-  // 2026-12-14 사용자 결정: U.A.C 영문 풀이를 United Nations Anomaly Containment에서 Unified Anomaly Command로 바꿈(약어는 그대로).
-  add('uac-official-name',canonData?.official?.uacEnglish==='Unified Anomaly Command'&&!JSON.stringify(canonData).includes('United Nations'));
+  // 2026-12-14 사용자 결정: U.A.C 영문 풀이의 끝말을 Containment에서 Command로 바꿈. 국제적인 느낌을 위해 United Nations는 그대로 쓴다(약어는 그대로).
+  add('uac-official-name',canonData?.official?.uacEnglish==='United Nations Anomaly Command');
   add('son-official-name',canonData?.official?.syndicateEnglish==='Shadow Of Nemesis'&&canonData?.factions?.syndicate?.name==='S.O.N');
   add('poh-criminal-class',canonData?.official?.haimunEnglish==='Power Of Haimun'&&canonData?.factions?.haimun?.name==='P.O.H'&&canonData?.factions?.haimun?.cat==='이탈'&&!canonData?.factionTags?.haimun?.includes('cult'));
   add('ushinoda-three-factions',canonData?.ushinodaHierarchy?.factions?.join('|')==='타락교|혈교|그림자교');

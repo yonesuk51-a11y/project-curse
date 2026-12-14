@@ -872,7 +872,7 @@ U.A.C 내부 측정에서 잔류 리버스가 해마다 조금씩 세진다. 지
 
 - 대전쟁: 사람들이 1993년 첫 동시기와 공백기(1993–1997)를 묶어 부르는 말이다. 새 사건을 만들지 않는다. 펜타곤 오컬트 대응 교범의 마지막 개정은 1989년이다(사용자 글의 2005년을 첫 동시기보다 앞으로 옮김. N.H.C 교범 1989년판과 같은 해).
 - 하이먼: P.O.H의 한글 표기를 하이문에서 하이먼으로 바꿨다(영문 Haimun, 그룹 키 `haimun`·`haiman`은 그대로). 이 대장의 옛 절에 남은 '하이문'은 그때의 기록이다.
-- 약자 영문 풀이(약어 글자는 그대로, 2026-09-25 원칙 유지): U.A.C = Unified Anomaly Command(옛 United Nations Anomaly Containment, 실제 국제연합과 섞이지 않게 바꿈), N.H.C = Neutral Hazard Command, S.I.D = Special Investigation Division, F.H.C = Frontier Holdings Consortium. S.O.N은 스스로 Shadow Of Nemesis라 부르고 U.A.C 문서는 Syndicate Of Nations로 적는다. 한글 역할(조정 기관·현장 전투군 등)은 그대로 목록과 첫 언급에 붙인다.
+- 약자 영문 풀이(약어 글자는 그대로, 2026-09-25 원칙 유지): U.A.C = United Nations Anomaly Command(옛 United Nations Anomaly Containment에서 끝말만 Command로. 같은 날 사용자 결정: 국제적인 느낌을 위해 United Nations는 쓴다. 국제연합 산하기관은 아닌 독립기관이라는 설명은 그대로), N.H.C = Neutral Hazard Command, S.I.D = Special Investigation Division, F.H.C = Frontier Holdings Consortium. S.O.N은 스스로 Shadow Of Nemesis라 부르고 U.A.C 문서는 Syndicate Of Nations로 적는다. 한글 역할(조정 기관·현장 전투군 등)은 그대로 목록과 첫 언급에 붙인다.
 - PSB: 중국의 현장 대응기관(N.H.C와 비슷한 역할). 괴이 분류 원작 문서(IMAGE-782CF)에 "허가받지 않은 소환은 PSB 또는 키무라 쿄에게 문의"로 이미 나온다. 영문 풀이는 원작에 없으므로 정하지 않는다(추천 후보 Perimeter Suppression Brigade는 사용자 확인 전까지 쓰지 않는다).
 - CPPF = Civil Protection Police Force(사용자 원안 Civil Protection Public Force에서 Public을 Police로): 격리 도시 경찰이 만든 무장 특무대, 리버스를 겪은 경찰 출신 위주. 비협조자를 곤봉으로 때려 숨지게 했다는 이야기는 증언이며 사건 기록은 공개되지 않음.
 - 괴이화: 리버스 범위 안 장기 체류 → 정신 붕괴(정신오염자, 피 감염·영혼 타락 경로는 테이커) → 몸의 변질(타락자) → 인격 상실(괴이로 다시 분류, 신원 기록을 닫음). 피탈자는 괴이화에 넣지 않는다(돌아올 수 있음). 리버스가 공간을 이계와 섞는다는 것은 U.A.C의 해석이다. 체류 시간 기준은 정하지 않는다.
