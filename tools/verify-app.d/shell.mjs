@@ -49,11 +49,10 @@ export default function ({ add, read, context, app, historyIds, archiveIds, opId
     // 세계 기록 안의 항목(2026-11-21) — 리버스 아래의 삶·구술 증언·도시·일지도 #history/ref/<id>로 색인한다
     const W = context.ProjectCurseWorldHistoryData?.worldFramework || {};
     const refIds = new Set([
-      ...['zoneLife', 'worldOrder', 'fieldCulture'].flatMap((key) => (W[key]?.items || []).map((item) => item.id)),
+      // 2026-12-15 설정 리메이크(사용자 결정): 삶 항목은 worldOrder 하나, 도시·일지·교전·도래자 하위 항목은 뺐다.
+      ...(W.worldOrder?.items || []).map((item) => item.id),
       ...(W.oralTestimony?.items || []).map((entry) => entry.id),
-      ...(W.cities || []).flatMap((city) => [city.id, ...(city.diary ? [city.id === 'karven' ? 'diary' : `diary-${city.id}`] : [])]),
-      ...(W.battles?.items || []).map((item) => `battle-${item.id}`),
-      ...(W.arrivals ? ['arrivals', ...W.arrivals.races.map((race) => `arrival-${race.id}`), ...(W.arrivals.district ? ['arrival-district'] : []), ...(W.arrivals.stranded ? ['arrival-stranded'] : [])] : [])
+      ...(W.arrivals ? ['arrivals'] : [])
     ]);
     assert.equal(kinds.history, historyIds.size + refIds.size, `세계 기록 ${kinds.history}/${historyIds.size}+${refIds.size}`);
     assert.equal(kinds.faction, Object.keys(context.ProjectCurseFactionAnalysis?.factions || {}).length, '세력');

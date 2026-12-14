@@ -313,111 +313,26 @@
     );
   }
 
-  /* ---------- 구역 판정 판 (2026-11-21 사용자 결정) ---------- */
-  // 판정은 작전 지도 지역 데이터(zoneGradeCode)와 세계 기본 규칙(zoneGrading)에서 읽는다. 오늘의 정세 회람은 날짜로 하나를 고른다.
-  function zonePanel() {
-    const framework = root.ProjectCurseWorldHistoryData?.worldFramework || {};
-    const grades = framework.zoneGrading?.grades || [];
-    const districts = root.ProjectCurseMapRoom?.drilldowns || [];
-    if (!grades.length || !districts.length) return PC.missing('ZONE BOARD MISSING', 'zoneGrading / drilldowns', '구역 판정 데이터가 없습니다.');
-    const affairs = framework.interstateAffairs?.items || [];
-    const day = Math.floor(Date.now() / 86400000);
-    const affair = affairs.length ? affairs[day % affairs.length] : null;
-    return h('section.tc-home-zones', { 'aria-label': '구역 판정 판' },
-      h('p.tc-home-fold-lead', { text: '구역 판정은 행정이 어디까지 닿는지이며 위험도가 아니다.' }),
-      h('ul.tc-home-zone-list', null, districts.map((district) => {
-        const grade = grades.find((item) => item.code === district.zoneGradeCode);
-        const name = grade ? grade.name : (district.zoneGradeStatus === 'not-applicable' ? '판정 대상 아님' : '판정 없음');
-        return h('li', null,
-          h('a', { href: PC.href('map-room', 'region', district.id) }, h('b', { text: district.label }), h('span', { text: name }))
-        );
-      })),
-      affair ? h('aside.tc-home-affair', { 'aria-labelledby': 'tc-home-affair-title' },
-        h('h3#tc-home-affair-title', null, '오늘의 정세 회람 — ', affair.title),
-        PC.tag(affair.status, 'caution'),
-        h('p', { text: affair.text }),
-        link('국가 간 정세 전체 보기', ['history', 'world'])
-      ) : null
-    );
-  }
-
-  /* ---------- 합동 작전 공고 (2026-11-21 사용자 추천안 승인) ---------- */
-  // 주마다 한 건. 같은 주에는 모두에게 같은 공고가 보인다. 결과는 정하지 않는다(교류용 글감).
-  function weekIndex(length) {
-    return length ? Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7) % length : -1;
-  }
-  // 홑 공고 여덟 뒤에 이어지는 공고 네 주(arc). 마지막 주에는 종결 보고 셋을 함께 보인다.
-  function bulletinSequence() {
-    const b = copy().bulletins || {};
-    const arc = b.arc;
-    const steps = (arc?.steps || []).map((step, index, list) => ({
-      ...step, code: `${arc.code}-${index + 1}`, arcTitle: arc.title, step: index + 1, total: list.length,
-      endings: index === list.length - 1 ? arc.endings : null, endingsNote: arc.endingsNote
-    }));
-    return [...(b.items || []), ...steps];
-  }
-  function bulletinItem() {
-    const items = bulletinSequence();
-    return items[weekIndex(items.length)] || null;
-  }
-  function bulletinPanel() {
-    const b = copy().bulletins;
-    const item = bulletinItem();
-    if (!b || !item) return PC.missing('BULLETIN MISSING', 'ProjectCurseHomeScreen.bulletins', '합동 작전 공고가 없습니다.');
-    return h('section.tc-home-bulletin', { 'aria-labelledby': 'tc-home-bulletin-title' },
-      h('p.tc-home-fold-lead', { text: b.lead }),
-      h('header', null, label(item.code, item.place),
-        item.arcTitle ? h('p.tc-home-bulletin-arc', { text: `연속 작전 ${item.step}/${item.total} — ${item.arcTitle}` }) : null,
-        h('h3#tc-home-bulletin-title', { text: item.title })),
-      h('p', { text: item.situation }),
-      item.endings ? h('div.tc-note.tc-note--caution', null, h('b', { text: '종결 보고 셋' }),
-        h('ul.tc-home-bulletin-endings', null, item.endings.map((line) => h('li', { text: line }))),
-        h('p.tc-hint', { text: item.endingsNote })) : null,
-      h('dl.tc-home-bulletin-kv', null,
-        h('div', null, h('dt', { text: '교전 규칙' }), h('dd', null, h('ul', null, item.roe.map((line) => h('li', { text: line }))))),
-        h('div', null, h('dt', { text: '모집 자리' }), h('dd', { text: item.seats })),
-        h('div', null, h('dt', { text: '써 볼 장면' }), h('dd', null, h('ul', null, item.prompts.map((line) => h('li', { text: line })))))
-      ),
-      h('div.tc-btnrow', null,
-        link('교전 보고서 양식', ['field-manual', 'register'], true),
-        item.link ? link(item.link.label, item.link.route) : null
-      ),
-      h('p.tc-hint', { text: b.note })
-    );
-  }
-
-  /* ---------- 날짜 · 수배 회람 (2026-11-21 사용자 요청) ---------- */
-  // 2026-12-14 사용자 결정: 날마다 숫자가 바뀌던 공포 지수·둑시장 시세·재 농도 기상 방송을 뺐다. 날짜는 오늘의 기록과 방송 띠가 쓴다.
+  /* ---------- 날짜 ---------- */
+  // 2026-12-15 설정 리메이크: 공고·축일·수배 회람·구역 판정 판을 뺐다. 날짜는 오늘의 기록과 방송 띠가 쓴다.
   const today = () => Math.floor(Date.now() / 86400000);
 
   /* ---------- 오늘의 기록 한 장 (2026-11-21 사용자 결정) ---------- */
-  // 세계 기록에서 한 줄 훅·증언·은어·소문을 모아 날짜로 하나를 고른다. 오늘 올라온 주민 일지가 있으면 그 장이 먼저다.
-  function localDay() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }
-
+  // 세계 기록에서 한 줄 훅과 증언을 모아 날짜로 하나를 고른다.
   function dailyPool() {
     const framework = root.ProjectCurseWorldHistoryData?.worldFramework || {};
-    const life = ['zoneLife', 'worldOrder', 'fieldCulture'].flatMap((key) => framework[key]?.items || []);
+    const life = framework.worldOrder?.items || [];
     const pool = [];
     life.filter((item) => item.hook).forEach((item) => pool.push({ kind: '한 줄', text: item.hook, source: item.title, ref: item.id }));
     (framework.oralTestimony?.items || []).forEach((entry) => entry.lines.forEach((line) => pool.push({ kind: '증언', text: line, source: entry.speaker, ref: entry.id })));
-    const tableRows = (id) => life.find((item) => item.id === id)?.tables?.[0]?.rows || [];
-    tableRows('field-slang').forEach(([term, meaning]) => pool.push({ kind: '은어', text: `${term} — ${meaning}`, source: '현장 은어', ref: 'field-slang' }));
-    (framework.cities || []).forEach((city) => (city.rumors || []).forEach((rumor) => pool.push({ kind: '소문', text: rumor, source: city.label, ref: city.id })));
     return pool;
   }
 
   function dailyCard() {
     const head = copy().daily;
-    const diary = root.ProjectCurseWorldHistoryData?.worldFramework?.cities?.find((city) => city.id === 'karven')?.diary;
-    const fresh = diary?.entries?.find((entry) => entry.release === localDay());
     const pool = dailyPool();
-    if (!head || (!fresh && !pool.length)) return PC.missing('DAILY RECORD MISSING', 'ProjectCurseHomeScreen.daily', '오늘의 기록이 없습니다.');
-    const pick = fresh
-      ? { kind: '주민 일지 · 새 장', text: fresh.lines[0], source: `${diary.title} — ${fresh.date} ${fresh.title}`, ref: 'diary' }
-      : pool[(today() * 7919) % pool.length];
+    if (!head || !pool.length) return PC.missing('DAILY RECORD MISSING', 'ProjectCurseHomeScreen.daily', '오늘의 기록이 없습니다.');
+    const pick = pool[(today() * 7919) % pool.length];
     const status = h('span.tc-home-daily-status', { role: 'status' });
     const save = () => {
       const Card = root.PCRegisterCard;
@@ -431,7 +346,7 @@
       }).then((ok) => { status.textContent = ok ? '카드를 저장했습니다.' : '저장하지 못했습니다.'; }, () => { status.textContent = '저장하지 못했습니다.'; });
     };
     return h('section.tc-home-daily.tc-paper', { 'aria-labelledby': 'tc-home-daily-title', 'data-stamp': '사본' },
-      h('header', null, h('h2#tc-home-daily-title', { text: head.title }), PC.tag(pick.kind, fresh ? 'danger' : 'evidence')),
+      h('header', null, h('h2#tc-home-daily-title', { text: head.title }), PC.tag(pick.kind, 'evidence')),
       h('blockquote', null, h('p', { text: pick.text })),
       h('footer', null,
         h('span', { text: pick.source }),
@@ -444,35 +359,22 @@
     );
   }
 
-  /* ---------- 빈 자리의 밤 (2026-11-21 사용자 결정) ---------- */
-  // special 축일 하루 동안만 방송 띠 위에 특별 방송을 띄운다.
-  function feastPanel() {
-    const feast = PC.feastToday?.();
-    if (!feast?.special) return null;
-    return h('section.tc-home-feast', { 'aria-labelledby': 'tc-home-feast-title' },
-      h('header', null, h('span.tc-code', { text: 'SPECIAL BROADCAST' }), h('h2#tc-home-feast-title', { text: `오늘은 ${feast.name}` }), PC.tag(feast.faction, 'danger')),
-      h('ol', null, (feast.broadcast || []).map((line) => h('li', { text: line }))),
-      feast.note ? h('p.tc-home-feast-note', { text: feast.note }) : null
-    );
-  }
-
   /* ---------- 방송 띠 (2026-11-21 사용자 결정) ---------- */
-  // 교단 축일·오늘의 전조·수배 회람을 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
-  // 띠는 읽기 보조다. 수배는 '수배 회람' 칸에 모두 있다(2026-12-14 재 농도 기상 방송은 뺐다).
+  // 오늘의 기록 줄과 연표 기록 하나를 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
+  // 2026-12-15 설정 리메이크: 축일·전조·수배는 빼고, 남은 세계 기록에서 날짜로 고른다.
   function tickerItems() {
     const day = today();
     const items = [];
-    const feast = PC.feastToday?.();
-    const next = PC.nextFeast?.();
-    if (feast) items.unshift({ code: 'FEAST', text: `오늘 교단 축일 — ${feast.name}(${feast.faction}) · 리버스 경계`, tone: 'danger' });
-    else if (next) items.push({ code: 'FEAST', text: `다음 교단 축일 — ${next.feast.name}(${next.feast.faction}) · ${next.days}일 남음`, tone: next.days <= 7 ? 'caution' : null });
-    // 오늘의 전조(2026-11-22) — 세계 기록 '리버스 전조와 예보'의 전조 하나를 권역 하나에 붙인다. 같은 날 같은 줄.
-    const omens = root.ProjectCurseWorldHistoryData?.worldFramework?.zoneLife?.items?.find((item) => item.id === 'reverse-omens')?.omens || [];
-    if (omens.length) items.push({ code: 'OMEN', text: `전조 관찰 — ${omens[day % omens.length]}`, tone: 'caution' });
-    const wanted = root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted || [];
-    if (wanted.length) {
-      const top = wanted[day % wanted.length];
-      items.push({ code: 'WANTED', text: `수배 ${top.code} ${top.alias} — ${top.kind}`, tone: 'danger' });
+    const pool = dailyPool();
+    if (pool.length) {
+      const pick = pool[(day * 7919) % pool.length];
+      items.push({ code: 'RECORD', text: `${pick.source} — ${pick.text}`, tone: 'caution' });
+    }
+    const W = root.ProjectCurseWorldHistoryData;
+    const recent = (W?.post2006Records || []).filter((record) => record.summary);
+    if (recent.length) {
+      const record = recent[day % recent.length];
+      items.push({ code: 'LOG', text: `${record.date} ${record.title} — ${record.summary}`, tone: 'danger' });
     }
     return items;
   }
@@ -483,48 +385,12 @@
     const row = (hidden) => h('ul', { 'aria-hidden': hidden ? 'true' : null }, items.map((item) =>
       h('li', { class: item.tone ? `is-${item.tone}` : null }, h('span.tc-code', { text: item.code }), h('span', { text: item.text }))
     ));
-    const openNotice = (event) => {
-      event.preventDefault();
-      PC.go('terminal-home', 'now');
-      root.setTimeout(() => {
-        const fold = indexView?.querySelector('#tc-home-fold-notice');
-        if (!fold) return;
-        fold.open = true;
-        fold.scrollIntoView({ block: 'start', behavior: PC.fx() === 'reduced' ? 'auto' : 'smooth' });
-        fold.querySelector('summary')?.focus({ preventScroll: true });
-      }, 120);
-    };
     return h('section.tc-home-ticker', { 'aria-label': '방송 띠 — 오늘의 공시 요약' },
       h('span.tc-home-ticker-live', null, h('span.tc-fx-live', { 'aria-hidden': 'true' }), 'ON AIR'),
       h('div.tc-home-ticker-window', { tabindex: '0', 'aria-label': '방송 띠 내용. 가로로 밀어 볼 수 있습니다.' },
         h('div.tc-home-ticker-track', null, row(false), row(true))
       ),
-      h('a.tc-home-ticker-more', { href: PC.href('terminal-home', 'now'), onclick: openNotice }, '공시 전체', h('i', { 'aria-hidden': 'true', text: ' ›' }))
-    );
-  }
-
-  function wantedPanel() {
-    const head = copy().wanted;
-    const list = root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted || [];
-    if (!head || !list.length) return PC.missing('WANTED CIRCULAR MISSING', 'worldOrder / wanted-list', '수배 회람이 없습니다.');
-    const first = today() % list.length;
-    const ordered = [...list.slice(first), ...list.slice(0, first)];
-    return h('section.tc-home-wanted', { 'aria-label': head.title },
-      h('p.tc-home-fold-lead', { text: head.lead }),
-      h('ol.tc-home-wanted-list', null, ordered.map((entry, index) =>
-        h('li', { class: index === 0 ? 'is-top' : null },
-          h('header', null, h('span.tc-code', { text: entry.code }), index === 0 ? PC.tag('오늘 회람 맨 위', 'danger') : null),
-          h('b', { text: entry.alias }),
-          h('p.tc-home-wanted-kind', { text: entry.kind }),
-          h('p', { text: entry.charge }),
-          h('p.tc-home-wanted-note', { text: entry.note })
-        )
-      )),
-      h('footer.tc-home-civil-foot', null,
-        h('p.tc-home-wanted-report', { text: head.report }),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: '이 회람의 한계' }), h('p', { text: head.limit })),
-        link('수배 목록 원문 보기', ['history', 'ref', 'wanted-list'])
-      )
+      h('a.tc-home-ticker-more', { href: PC.href('history') }, '세계 기록', h('i', { 'aria-hidden': 'true', text: ' ›' }))
     );
   }
 
@@ -566,19 +432,9 @@
   }
 
   /* ---------- 지난 방문 이후 — 새 기록 알림(pc-updates.js) ---------- */
-  // 새로 온 것(2026-11-22 사용자 결정) — 오늘 올라온 일지 장과 이번 주 공고를 한 줄씩
+  // 2026-12-15 설정 리메이크: 주민 일지와 주간 공고를 빼서 따로 알릴 새 줄이 없다.
   function freshLines() {
-    const now = new Date();
-    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const lines = [];
-    (root.ProjectCurseWorldHistoryData?.worldFramework?.cities || []).forEach((city) => {
-      (city.diary?.entries || []).filter((entry) => entry.release === day).forEach((entry) => {
-        lines.push(['일지 새 장', `${city.label} — ${entry.title}`, ['history', 'ref', city.id === 'karven' ? 'diary' : `diary-${city.id}`]]);
-      });
-    });
-    const item = bulletinItem();
-    if (item) lines.push(['이번 주 공고', `${item.code} ${item.title}`, ['terminal-home', 'start']]);
-    return lines;
+    return [];
   }
 
   function updatesPanel() {
@@ -752,7 +608,6 @@
       box.append(PC.missing('HUB MISSING', 'ProjectCurseCommunityGuide.hub', '자캐 거점 자료가 없습니다.'));
       return;
     }
-    const item = bulletinItem();
     box.append(
       h('article.tc-ooc.tc-home-hub', { 'aria-labelledby': 'tc-hub-title' },
         h('header.tc-ooc-head', null,
@@ -767,14 +622,6 @@
             h('a', { href: PC.href('field-manual', 'register', form.slug) }, h('b', { text: form.title }), h('span', { text: form.text }), h('em', { 'aria-hidden': 'true', text: '›' }))
           )))
         ),
-        item ? h('section.tc-ooc-section.tc-hub-bulletin', { 'aria-labelledby': 'tc-hub-bulletin' },
-          h('h2#tc-hub-bulletin', { text: copy().bulletins?.title || '이번 주 합동 작전 공고' }),
-          h('p.tc-label', { text: item.arcTitle ? `${item.code} · 연속 작전 ${item.step}/${item.total}` : item.code }),
-          h('h3', { text: item.title }),
-          h('p', { text: item.situation }),
-          h('ul', null, item.prompts.map((line) => h('li', { text: line }))),
-          h('div.tc-btnrow', null, link('교전 보고서로 쓰기', ['field-manual', 'register', 'report'], true))
-        ) : null,
         h('section.tc-ooc-section', { 'aria-labelledby': 'tc-hub-first' },
           h('h2#tc-hub-first', { text: data.firstTitle }),
           h('ul.tc-hub-forms', null, data.first.map((entry) => h('li', null,
@@ -923,10 +770,6 @@
         fold('tc-home-fold-custody', copy().custody?.title || '보관함에 남긴 쪽지', '서부 귀환 회랑 보관함 · 검문소 07 키아트', h('div.tc-home-open', null, custodyPanel(), keyArt())),
         fold('tc-home-fold-contact', contactStep ? `귀환 신호 — ${contactStep.title}` : '귀환 신호 접촉 보고', '육안 인원과 열원 수가 맞지 않은 보고', contactPanel()),
         fold('tc-home-fold-civil', civil?.title || '민간 재난 방송', '권역 경보망에서 받은 방송 여섯 건과 경보색 기준', civilPanel()),
-        fold('tc-home-fold-bulletin', copy().bulletins?.title || '합동 작전 공고', bulletinItem() ? `${bulletinItem().code} · ${bulletinItem().title}` : '', bulletinPanel()),
-        fold('tc-home-fold-zones', '구역 판정 판', '지역 여덟 곳의 판정과 오늘의 국가 간 정세', zonePanel()),
-        // 2026-12-14 사용자 결정: 공포 지수·둑시장 시세·재 농도 기상 방송을 빼서 '오늘의 공시'에는 수배 회람만 남았다. 칸 이름을 수배 회람으로 바꿨다.
-        fold('tc-home-fold-notice', copy().wanted?.title || '수배 회람', `호출명 ${root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted?.length || 0}개`, wantedPanel()),
         fold('tc-home-fold-ops', '작전 기록', `작전 ${counts().ops}건의 마지막 기록`, live.ops)
       ),
       h('p.tc-home-foot.tc-full-only', null, h('span', { text: 'PC-03' }), h('b', { text: 'NO EXTERNAL HANDSHAKE' }))
@@ -962,8 +805,6 @@
     // 오늘의 기록은 날짜가 바뀌면 달라지므로 들어올 때마다 그린다.
     const daily = indexView.querySelector('.tc-home-daily-slot');
     if (daily) daily.replaceChildren(dailyCard());
-    const ticker = indexView.querySelector('.tc-home-ticker-slot');
-    if (ticker) ticker.replaceChildren(...[feastPanel()].filter(Boolean));
     // 상황판이 보이는 동안 진행 상태가 바뀌면 다시 그린다. 두 번 들어와도 하나만 붙는다.
     listeners?.abort();
     listeners = new AbortController();

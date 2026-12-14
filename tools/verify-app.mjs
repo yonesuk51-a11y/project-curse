@@ -92,7 +92,8 @@ const P = context.ProjectCurseWorldHistoryProse;
 const J = context.ProjectCurseJapanTechnology;
 const C = context.ProjectCurseWorldHistoryCore;
 // 2026-11-28: 첫 동시기와 공백기(1993) 두 기록을 더해 20건(사용자 추천안 승인).
-add('history-core-eighteen-records', C?.records?.length === 20, C?.records?.length);
+// 2026-12-15 설정 리메이크(사용자 결정): 1995년 도쿄 지하철 기록(실제 참사)을 빼서 19건.
+add('history-core-nineteen-records', C?.records?.length === 19, C?.records?.length);
 // 문장 흐름 개정 뒤에는 겹친 문단을 합쳐 문단 수가 줄 수 있다. 사실 보존은 tools/check-prose.mjs가 원문과 대조한다.
 add('history-core-paragraphs-intact', C?.records?.every((record) => record.paragraphs.length >= 1 && record.paragraphs.every((text) => typeof text === 'string' && text.trim().length > 20)));
 const historyRecords = [
@@ -107,13 +108,15 @@ const historyIds = historyRecords.map((record) => record.id);
 // 2026-11-21: 서일본 해안 대지진(2031)과 비협력권 레드존 징집 증언(2033)을 더해 60건이 됐다.
 // 2026-11-28: 첫 동시기·공백기를 더해 66건.
 // 2026-12-14 사용자 승인: 원작 영상 조사로 '북부 시설 탈환전'을 더해 67.
-add('history-sixty-four-records', historyIds.length === 67, historyIds.length);
+// 2026-12-15 설정 리메이크(사용자 결정): 추천 기록 열과 1995년 기록을 빼고 무너진 나라 셋을 한 기록으로 합쳐 56.
+add('history-fifty-six-records', historyIds.length === 56, historyIds.length);
 // 세 칸 구조(자캐·세계·자료)·자캐 거점·입문 세 단계(2026-11-22 사용자 결정). 상황판은 세계의 '지금'(#terminal-home/now). 첫 방문은 주소가 없을 때만 입문으로 보낸다.
 { const core = read('assets/app/js/pc-core.js'); const home = read('assets/app/js/screens/home.js'); const G = context.ProjectCurseCommunityGuide;
   const dock = app.split('<ol class="tc-dock-list">')[1]?.split('</ol>')[0] || '';
-  add('shell-three-sections-and-onboarding', (dock.match(/data-tc-group="/g) || []).length === 3 && ['char', 'world', 'data'].every((g) => dock.includes('data-tc-group="' + g + '"')) && core.includes('function groupOf(') && core.includes("const plain = !location.hash || location.hash === '#terminal-home'") && core.includes('PCUpdates?.first?.()') && G?.hub?.forms?.length === 6 && G?.welcome?.steps?.length === 3 && home.includes('function renderWelcome') && home.includes('function renderStart') && home.includes("parts[0] === 'now' ? 'index'") && home.includes('root.PCHomeTicker = () => tickerBar()') && core.includes('function tickerStrip(')); }
-// 합동 작전 공고(2026-11-21 사용자 추천안 승인) — 여덟 건, 주마다 하나. 교류용 글감이라는 표시가 있다.
-{ const B = context.ProjectCurseHomeScreen?.bulletins; add('home-joint-operation-bulletins', !!B && B.items.length === 8 && new Set(B.items.map((item) => item.code)).size === 8 && B.arc?.steps?.length === 4 && B.arc.endings?.length === 3 && B.arc.steps.every((step) => step.title && step.situation && step.roe.length >= 3 && step.prompts.length >= 3 && step.link?.route) && !context.ProjectCurseHomeScreen?.prices /* 둑시장 시세는 2026-12-14 사용자 결정으로 뺐다 */ && B.items.every((item) => item.title && item.place && item.situation && item.roe.length >= 3 && item.seats && item.prompts.length >= 3 && item.link?.route) && /공식 기록이 아닙니다/.test(B.note) && read('assets/app/js/screens/home.js').includes("fold('tc-home-fold-bulletin'")); }
+  add('shell-three-sections-and-onboarding', (dock.match(/data-tc-group="/g) || []).length === 3 && ['char', 'world', 'data'].every((g) => dock.includes('data-tc-group="' + g + '"')) && core.includes('function groupOf(') && core.includes("const plain = !location.hash || location.hash === '#terminal-home'") && core.includes('PCUpdates?.first?.()') && G?.hub?.forms?.length === 1 && G.hub.forms[0].slug === 'register' && G?.welcome?.steps?.length === 3 && home.includes('function renderWelcome') && home.includes('function renderStart') && home.includes("parts[0] === 'now' ? 'index'") && home.includes('root.PCHomeTicker = () => tickerBar()') && core.includes('function tickerStrip(')); }
+// 2026-12-15 설정 리메이크(사용자 결정): 합동 작전 공고·교단 축일·수배 회람·구역 판정 판을 상황판에서 뺐다. 자료와 그리는 함수가 남지 않는다.
+{ const H = context.ProjectCurseHomeScreen || {}; const homeSource = read('assets/app/js/screens/home.js');
+  add('remake-home-panels-removed', !H.bulletins && !H.feasts && !H.wanted && !H.prices && !H.fear && ['bulletinPanel', 'feastPanel', 'wantedPanel', 'zonePanel'].every((fn) => !homeSource.includes('function ' + fn + '(')) && !homeSource.includes('wanted-list')); }
 add('history-ids-unique', new Set(historyIds).size === historyIds.length);
 const eraIds = new Set((W?.eras || []).map((era) => era.id));
 const noEra = historyRecords.filter((record) => !eraIds.has(record.era)).map((record) => record.id);
@@ -138,11 +141,10 @@ const newDataFiles = [...new Set([...app.matchAll(/src="(assets\/js\/data\/[^"?]
 // 세계 설정 안의 항목·기본 규칙 이름표(#history/ref/<id>, 2026-11-21)
 const historyFramework = context.ProjectCurseWorldHistoryData?.worldFramework || {};
 const historyRefIds = new Set([
-  ...['zoneLife', 'worldOrder', 'fieldCulture'].flatMap((key) => (historyFramework[key]?.items || []).map((item) => item.id)),
+  // 2026-12-15 설정 리메이크: 삶 항목은 worldOrder 하나, 도시·주민 일지·이름 난 교전·도래자 하위 항목은 뺐다.
+  ...(historyFramework.worldOrder?.items || []).map((item) => item.id),
   ...(historyFramework.oralTestimony?.items || []).map((entry) => entry.id),
-  ...(historyFramework.cities || []).map((city) => city.id), 'diary',
-  ...(historyFramework.battles?.items || []).map((item) => `battle-${item.id}`),
-  ...(historyFramework.arrivals ? ['arrivals', ...historyFramework.arrivals.races.map((race) => `arrival-${race.id}`), 'arrival-district', 'arrival-contract', 'arrival-squad', 'arrival-stranded'] : []),
+  ...(historyFramework.arrivals ? ['arrivals'] : []),
   ...[...read('assets/app/js/screens/history.js').matchAll(/id: 'tc-ref-(rule-[a-z-]+)'/g)].map((m) => m[1])
 ]);
 const brokenTargets = [];
@@ -193,12 +195,6 @@ add('home-live-channels-resolve',
   badChannels.length === 0 && !!contactOp?.steps?.[homeScreen.contact.step] && !!homeScreen?.keyArt?.src && existsSync(ROOT + homeScreen.keyArt.src),
   badChannels.map((channel) => channel.scenario || channel.kind).join(' | '));
 
-// 도시 공포 지수·수배 회람(2026-11-21 사용자 요청) — 공포 구간은 0부터 오름차순, 기준값과 폭은 0~100 안. 수배자는 세계 기록 수배 목록에서 읽는다.
-const homeWantedSource = context.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted || [];
-// 2026-12-14 사용자 결정: 도시 공포 지수 공시를 뺐다. 공시가 다시 생기지 않았는지와 수배 회람만 본다.
-add('home-wanted-circular-no-fear-index',
-  !homeScreen?.fear &&
-  Boolean(homeScreen?.wanted?.report && homeScreen.wanted.limit) && homeWantedSource.length === 5 && homeWantedSource.every((entry) => entry.code && entry.alias && entry.charge));
 
 // 재 농도 기상 방송은 2026-12-14 사용자 결정으로 뺐다. 다시 생기지 않았는지만 본다.
 add('home-ash-weather-removed', !homeScreen?.ashWeather && !/function ashPanel\b/.test(read('assets/app/js/screens/home.js')));
@@ -271,29 +267,23 @@ const sectionTitles = new Set((manualDoc?.sections || []).map((sec) => sec.title
 const missingTitles = neededTitles.filter((title) => !sectionTitles.has(title));
 add('manual-sections-exist', !!manualDoc && neededTitles.length >= 9 && missingTitles.length === 0, missingTitles.join(' | ') || `${neededTitles.length} sections`);
 add('manual-break-rule-source', (manualDoc?.sections || []).some((sec) => (sec.items || []).some((item) => item.includes('둘을 잃으면 전원 철수'))));
-// 구역 판정·혈술(2026-11-21 사용자 추천안 승인) — 세계 기록이 두 항목을 실제로 그리고, 혈술은 현장 지침의 같은 이름 절과 잇는다.
-add('history-renders-zone-grades-and-blood-arts',
-  W?.worldFramework?.zoneGrading?.grades?.length === 6 && W?.worldFramework?.bloodArts?.branches?.length === 4 &&
-  historyScreenSource.includes("sub('구역 판정과 존의 층'") && historyScreenSource.includes('bloodBlock(framework.bloodArts)') &&
-  sectionTitles.has(W.worldFramework.bloodArts.manualSection) &&
-  ['bloodPanel()', 'teamPanel()', 'checkpointPanel()'].every((call) => manualSource.includes(call)));
+// 2026-12-15 설정 리메이크(사용자 결정): 구역 판정 표는 뺐다. 혈술은 1987년 교단 보고서의 피의 길 네 기법으로 다시 짰고 교범 절과 잇지 않는다.
+add('history-renders-blood-arts',
+  !W?.worldFramework?.zoneGrading && W?.worldFramework?.bloodArts?.branches?.length === 4 && !Object.hasOwn(W.worldFramework.bloodArts, 'manualSection') &&
+  !historyScreenSource.includes("sub('구역 판정과 존의 층'") && historyScreenSource.includes('bloodBlock(framework.bloodArts)'));
 // 이상 층 연출(2026-11-21 사용자 결정) — 이름이 갈린 나라, 무응답 구역 시계 멈춤, 결계 안 방송 윤곽음. 떠날 때 시계를 돌려놓는다.
+// 2026-12-15 설정 리메이크(사용자 결정): 무너진 나라 셋을 한 기록(베스카)으로 합쳐, 이름 갈림·결계 안 방송·무응답 시계를 그 기록이 이어받았다.
 add('history-atmosphere-hooks',
-  W?.records?.['2021-10-27-vacant-seat']?.nameVariants?.length === 3 && ['2008-09-06-dead-zone-designation', '2021-10-27-vacant-seat', '2034-04-22-inland-beacon-31'].every((id) => W.records[id]?.silentZone) &&
-  W.records['2019-05-14-orvina-blood-moat']?.broadcast && historyScreenSource.includes("PC.screen({ id: 'history', mount, show, hide })") &&
+  W?.records?.['2011-09-27-vesca-collapse']?.nameVariants?.length === 3 && ['2008-09-06-dead-zone-designation', '2011-09-27-vesca-collapse', '2034-04-22-inland-beacon-31'].every((id) => W.records[id]?.silentZone) &&
+  W.records['2011-09-27-vesca-collapse']?.broadcast && historyScreenSource.includes("PC.screen({ id: 'history', mount, show, hide })") &&
   read('assets/app/js/pc-core.js').includes("dataset.clockHold === 'on'") && read('assets/app/js/pc-audio.js').includes('broadcast, set'));
-// 다시 올 이유(2026-11-21 사용자 결정) — 주민 일지는 공개일 오름차순. 수신 조각은 2026-12-14 사용자 결정으로 뺐다(자료·화면 표시·코어 함수가 남지 않았는지 본다).
-// 판정 서명 연습은 사례마다 판독값이 칸 수와 맞고 서명·보류 뒤 이야기가 모두 있다. 세계 기록은 #history/ref/<id>로 항목에 바로 간다.
-const diaryEntries = context.ProjectCurseWorldHistoryData?.worldFramework?.cities?.find((city) => city.id === 'karven')?.diary?.entries || [];
-const drillSection = (context.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections || []).find((section) => section.title === '자동 판정 서명 연습');
+// 다시 올 이유(2026-11-21 사용자 결정) — 2026-12-15 설정 리메이크(사용자 결정): 주민 일지·교단 축일·판정 서명 연습을 뺐다. 오늘의 기록 한 장과 #history/ref/<id> 바로 가기는 남는다.
 const returnScreenSources = ['home', 'history', 'manual'].map((name) => read(`assets/app/js/screens/${name}.js`)).join(' ');
-add('return-reasons-diary-signal-drill',
-  diaryEntries.length === 12 && diaryEntries.every((entry, i, all) => entry.id && /^\d{4}-\d{2}-\d{2}$/.test(entry.release) && entry.lines?.length >= 2 && (!i || entry.release >= all[i - 1].release)) &&
+add('return-reasons-daily-and-ref',
   !homeScreen?.signal && !homeScreen?.prices && !/signalMark/.test(returnScreenSources) && !read('assets/app/js/pc-core.js').includes('signalMark') &&
-  Boolean(context.ProjectCurseHomeScreen?.feasts?.length === 4 && context.ProjectCurseHomeScreen.feasts.every((feast) => /^\d{2}-\d{2}$/.test(feast.md) && feast.name && feast.faction) && context.ProjectCurseHomeScreen.feasts.filter((feast) => feast.special).every((feast) => feast.broadcast?.length >= 3)) &&
-  returnScreenSources.includes("function feastPanel()") &&
+  !context.ProjectCurseWorldHistoryData?.worldFramework?.cities && !/function feastPanel\(/.test(returnScreenSources) &&
+  !(context.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections || []).some((section) => section.title === '자동 판정 서명 연습') &&
   Boolean(homeScreen?.daily?.title) &&
-  drillSection?.drill?.cases?.length === 6 && drillSection.drill.cases.every((item) => item.readings?.length === drillSection.drill.columns.length && item.machine && item.signed && item.held) &&
   historyScreenSource.includes("id === 'ref'") && historyScreenSource.includes('function openRef('));
 // 화면 파일 안에서 같은 이름의 함수 선언이 두 번 나오면 뒤의 것이 앞의 것을 조용히 덮어쓴다(2026-11-21 상황판 signalPanel 사고). 화면마다 이름이 하나여야 한다.
 const duplicateScreenFunctions = ['home', 'history', 'manual', 'manual-card'].flatMap((name) => {
@@ -301,10 +291,6 @@ const duplicateScreenFunctions = ['home', 'history', 'manual', 'manual-card'].fl
   return names.filter((fn, index) => names.indexOf(fn) !== index).map((fn) => `${name}:${fn}`);
 });
 add('screen-functions-not-shadowed', duplicateScreenFunctions.length === 0, duplicateScreenFunctions.join(', '));
-// 국가 간 정세(2026-11-21 사용자 추천안 승인) — 세계 기록 참조 묶음이 일곱 상황을 그리고, 관련 기록은 모두 연표에 있다.
-add('history-renders-interstate-affairs',
-  W?.worldFramework?.interstateAffairs?.items?.length === 7 && historyScreenSource.includes("sub('국가 간 정세'") &&
-  W.worldFramework.interstateAffairs.items.every((item) => item.records?.length && item.records.every((id) => historySet.has(id))));
 for (const [id, name] of Object.entries(SCREEN_FILES)) {
   const source = read(`assets/app/js/screens/${name}.js`);
   const registers = /PC\.screen\(\{\s*id:\s*'([^']+)'/.exec(source);

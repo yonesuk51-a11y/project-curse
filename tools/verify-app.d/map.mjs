@@ -116,7 +116,7 @@ export default function verifyMap({add,read,context,app,historyIds,archiveIds,op
         }
       }
     }
-    assert.equal(reached.size,19);return `${states} states / ${ends} terminal paths / ${reached.size} endings`;
+    assert.equal(reached.size,10);return `${states} states / ${ends} terminal paths / ${reached.size} endings`;
   });
   check('legacy-v1-and-corrupt-save-migration',()=>{
     const seeds=[{pc_pilgrimage_state_v1:JSON.stringify({status:'active',step:2,signal:42,fear:33,corruption:22})},
@@ -143,92 +143,39 @@ export default function verifyMap({add,read,context,app,historyIds,archiveIds,op
     assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|createElement\(/);
   });
   check('map-geometry-and-complete-catalog',()=>{
-    const d=context.ProjectCurseMapRoom;assert.equal(d.operations.length,8);assert.equal(d.drilldowns.length,8);
-    assert.equal(d.synchronyEvents[0].points.length,10);assert.equal(context.ProjectCurseMapSignalIndex.items.length,32);
+    const d=context.ProjectCurseMapRoom;assert.equal(d.operations.length,5);assert.equal(d.drilldowns.length,8);
+    assert.equal(d.synchronyEvents[0].points.length,10);assert.equal(context.ProjectCurseMapSignalIndex.items.length,29);
     for(const op of d.operations)for(const s of op.steps){assert.ok(s.time&&s.title&&s.note&&s.route.length);for(const u of s.units)assert.ok(['normal','unstable','split','unknown','lost'].includes(u.status));}
     for(const d of context.ProjectCurseMapRoom.drilldowns)for(const r of d.routes)for(const id of r.siteIds)assert.ok(d.sites.some(s=>s.id===id),id);
     for(const e of d.synchronyEvents)assert.ok(historyIds.has(e.history));
     for(const s of Object.values(context.ProjectCursePilgrimageData.scenarios)){assert.ok(opIds.has(s.operation));for(const id of s.records)assert.ok(archiveIds.has(id)||context.ProjectCurseVerdictArchiveData.records?.some(e=>e.id===id),id);}
   });
-  check('world-city-map-points-history-links-and-explicit-missing',()=>{
-    const {c,host,screen}=screenHarness(context,source,stateSource),cities=c.ProjectCurseWorldHistoryData.worldFramework.cities;
-    const positions=c.ProjectCurseMapScreenData.cityMapPositions,markers=c.ProjectCurseMapRoom.markers;
-    const mapRegions={karven:'europe',maroa:'southamerica'};
-    // 2026-11-22: 넷째 도시 오스탈 배양시를 더해 셋에서 넷이 됐다. 2026-12-14 사용자 결정으로 다마·오스탈을 빼서 둘.
-    assert.equal(cities.map(city=>city.id).sort().join('|'),'karven|maroa');
-    for(const city of cities){
-      const position=positions[city.id];assert.ok(position,city.id+' missing position');assert.equal(position.region,mapRegions[city.id],city.id+' wrong map region');
-      assert.ok(position.x>=0&&position.x<=1200&&position.y>=0&&position.y<=620,city.id+' outside world map');
-      assert.ok(markers.every(marker=>Math.hypot(marker.x-position.x,marker.y-position.y)>50),city.id+' overlaps a map marker');
-      const overview=markers.find(marker=>marker.overview&&marker.region===position.region);
-      assert.ok(overview&&Math.hypot(overview.x-position.x,overview.y-position.y)>95,city.id+' overlaps a mobile overview marker');
-    }
+  check('removed-city-zone-grading-and-interline-ui-city-path-missing',()=>{
+    const {c,host,screen}=screenHarness(context,source,stateSource),css=read('assets/app/css/screens/map.css');
+    assert.doesNotMatch(source,/worldCities|worldCity|cityMapPositions|cityGradeCount|cityDistricts|citySummary|cityLinks|cityView|CITY FILE MISSING|zoneGrading|zoneGradePanel|zoneGradeCode|zoneGradeStatus|zoneGradeReason|interline|zoneLayer|is-interline/);
+    assert.doesNotMatch(css,/[.]tc-map-city-point|[.]tc-map-city-grade|[.]tc-map-interline|[.]tc-map-framed[.]is-interline/);
+    assert.equal(c.ProjectCurseMapScreenData.cityMapPositions,undefined);
+    assert.equal(c.ProjectCurseWorldHistoryData.worldFramework.cities,undefined);
+    assert.equal(c.ProjectCurseWorldHistoryData.worldFramework.zoneGrading,undefined);
     screen.show([],c.PCApp);
-    const points=host.querySelectorAll('.tc-map-city-point[data-city-id]');assert.equal(points.length,2);
-    for(const city of cities){
-      const point=host.querySelector('[data-city-id="'+city.id+'"]');assert.ok(point,city.id+' missing point');
-      assert.equal(point.dataset.contact,'city-'+city.id,city.id+' wrong contact id');assert.equal(point.attrs.href,'#map-room/city/'+city.id,city.id+' wrong map path');
-      assert.ok(point.attrs['aria-label'].includes('대략 위치'),city.id+' missing approximate label');
-      host.emit('click',point);
-      const preview=host.querySelector('.tc-map-preview');
-      assert.ok(preview.textContent.includes(city.label),city.id+' missing label in preview');
-      assert.ok(preview.textContent.includes(city.region),city.id+' missing region in preview');
-      assert.ok(preview.textContent.includes(city.hook),city.id+' missing hook in preview');
-      assert.ok(preview.textContent.includes('대략 위치'),city.id+' missing approximate label in preview');
-      assert.ok(preview.textContent.includes('판정 분포'),city.id+' missing grade distribution');
-      assert.equal(city.districts.length,6,city.id);
-      for(const district of city.districts)assert.ok(preview.textContent.includes(district.name),city.id+' missing district '+district.name);
-      for(const rumor of city.rumors)assert.ok(preview.textContent.includes(rumor),city.id+' missing rumor');
-      const links=preview.querySelectorAll('a.tc-map-link').map(item=>item.attrs.href);
-      assert.ok(links.includes('#history/ref/'+city.id),city.id+' city reference');
-      if(city.diary)assert.ok(links.includes('#history/ref/'+(city.id==='karven'?'diary':'diary-'+city.id)),city.id+' diary reference');
-      if(city.record)assert.ok(links.includes('#history/'+city.record),city.id+' event reference');
-      for(const district of city.districts)assert.ok(!host.visibleText(true).includes(district.code),city.id+' exposed a district code in brief view');
+    assert.equal(host.querySelector('.tc-map-city-point'),null);
+    for(const detail of c.ProjectCurseMapRoom.drilldowns){
+      assert.equal(detail.zoneGradeCode,undefined,detail.id);
+      assert.equal(detail.zoneGradeStatus,undefined,detail.id);
+      assert.equal(detail.zoneGradeReason,undefined,detail.id);
+      assert.equal(detail.interline,undefined,detail.id);
+      screen.show(['region',detail.id],c.PCApp);
+      assert.ok(!host.textContent.includes('\uAD6C\uC5ED \uD310\uC815'),detail.id+' rendered a removed grading panel');
+      assert.equal(host.querySelector('.tc-map-interline-legend'),null,detail.id);
+      const image=host.querySelector('.tc-map-svg'),svg=decodeURIComponent(image.attrs.src.slice(image.attrs.src.indexOf(',')+1));
+      assert.ok(!svg.includes('pc-detail-interline-'),detail.id+' rendered an interline graphic');
     }
-    const css=read('assets/app/css/screens/map.css');
-    assert.match(css,/[.]tc-map-city-point:focus-visible/);assert.doesNotMatch(css,/[.]tc-map-city-point[^}]*animation/);
-    screen.show(['city','unlisted-city'],c.PCApp);
-    assert.ok(host.textContent.includes('MAP RECORD NOT FOUND'));assert.ok(host.textContent.includes('city/unlisted-city'));
-    for(const city of cities)assert.ok(!host.textContent.includes(city.label),'unknown city fell back to '+city.id);
+    screen.show(['city','karven'],c.PCApp);
+    assert.ok(host.textContent.includes('MAP RECORD NOT FOUND'));
+    assert.ok(host.textContent.includes('city/karven'));
+    assert.ok(!host.textContent.includes('CITY FILE MISSING'));
     screen.hide();
-    const mobile=screenHarness(context,source,stateSource);mobile.c.innerWidth=375;mobile.screen.show([],mobile.c.PCApp);
-    assert.ok(mobile.host.querySelectorAll('.tc-map-city-point[data-city-id]').every(point=>!point.hidden));mobile.screen.hide();
-    const reduced=screenHarness(context,source,stateSource);reduced.media.matches=true;reduced.screen.show([],reduced.c.PCApp);
-    assert.equal(reduced.host.dataset.mapFx,'reduced');assert.equal(reduced.timers.size,0);assert.equal(reduced.timeouts.size,0);reduced.screen.hide();
-    return '4 cities / 4 history refs / explicit missing id / reduced motion';
-  });
-  check('three-new-field-scenarios-map-links',()=>{
-    const data=context.ProjectCursePilgrimageData.scenarios,verdicts=context.ProjectCurseVerdictArchiveData.records;
-    for(const id of ['interline-night-patrol','red-moat-negotiation','empty-seat-returner-screening']){
-      const scenario=data[id],operation=context.ProjectCurseMapRoom.operations.find(item=>item.id===scenario.operation);
-      assert.ok(operation,id);assert.equal(operation.scenario,id);assert.equal(operation.steps.length,scenario.stages.length,id);
-      assert.equal(operation.steps.map(step=>step.title).join('|'),scenario.stages.map(stage=>stage.title).join('|'),id);
-      const outcomes=verdicts.filter(record=>record.scenarioId===id);assert.equal(outcomes.length,3,id);
-      assert.equal(outcomes.map(record=>record.endingId).sort().join('|'),Object.keys(scenario.endings).sort().join('|'),id);
-    }
-    return '3 scenarios / 18 matched operation steps / 9 verdict outcomes';
-  });
-  check('regional-zone-grade-display-and-explicit-missing',()=>{
-    const {c,host,screen}=screenHarness(context,source,stateSource),grades=context.ProjectCurseWorldHistoryData.worldFramework.zoneGrading.grades;
-    const expected={'eastasia-northern-front':'CORDON','europe-north-sea-blockade':'SEALED','gbf-western-marches':'UNMEASURED','gbf-coastal-belt':null,'gbf-inner-refuges':'UNMEASURED','deadzone-return-corridor':'QUARANTINE','deadzone-kingdom-graves':'SILENT','deadzone-silent-interior':'SILENT'};
-    for(const detail of context.ProjectCurseMapRoom.drilldowns){
-      screen.show(['region',detail.id],c.PCApp);const expectedCode=expected[detail.id],gradePanel=host.querySelectorAll('.tc-map-contact-layout .tc-map-panel').find(fold=>fold.tag==='details'&&fold.querySelector('h2')?.textContent.startsWith('구역 판정'));assert.ok(gradePanel,'구역 판정 갈래가 있어야 한다');assert.equal(gradePanel.open,false,'간략 보기에서 판정 본문은 접힌다');gradePanel.open=true;const copy=host.visibleText(true);
-      assert.ok(copy.includes('구역 판정'),detail.id);assert.ok(copy.includes('구역 판정은 행정이 어디까지 닿는지이며 위험도가 아니다.'),detail.id);
-      if(expectedCode){const grade=grades.find(item=>item.code===expectedCode),code=host.querySelector('.tc-map-zone-grade-code');assert.ok(copy.includes(`구역 판정 — ${grade.name}`),detail.id);assert.ok(copy.includes(grade.text),detail.id);assert.equal(code?.textContent,expectedCode);assert.equal(code?.visibleText(true),'');assert.equal(code?.visibleText(),expectedCode);}
-      else{assert.ok(copy.includes('구역 판정 — 판정 대상 아님'));assert.ok(copy.includes('남방권은 동원·통신망이라 땅의 판정이 아니다.'));assert.equal(host.querySelector('.tc-map-zone-grade-code'),null);}
-    }
-    const data=context.ProjectCurseMapRoom,fixture={...context,ProjectCurseMapRoom:{...data,drilldowns:data.drilldowns.map((detail,i)=>i===0?{...detail,zoneGradeCode:'UNLISTED'}:detail)}};
-    const invalid=screenHarness(fixture,source,stateSource);invalid.screen.show(['region','eastasia-northern-front'],invalid.c.PCApp);assert.ok(invalid.host.textContent.includes('ZONE GRADE NOT FOUND'));invalid.screen.hide();screen.hide();
-  });
-  check('regional-northern-interline-rendering-and-membership',()=>{
-    const {c,host,screen}=screenHarness(context,source,stateSource),detail=context.ProjectCurseMapRoom.drilldowns.find(item=>item.id==='eastasia-northern-front');
-    screen.show(['region',detail.id],c.PCApp);
-    const image=host.querySelector('.tc-map-svg'),svg=decodeURIComponent(image.attrs.src.slice(image.attrs.src.indexOf(',')+1));
-    assert.ok(svg.includes('pc-detail-interline-band'));assert.ok(svg.includes('선간 지대'));assert.ok(host.querySelector('.tc-map-interline-legend')?.textContent.includes('작은 의식대와 복제 신호'));
-    for(const id of detail.interline.siteIds){const point=host.querySelector(`[data-contact="${id}"]`);assert.ok(point.classList.contains('is-interline'),id);assert.equal(point.dataset.zoneLayer,'선간 지대',id);assert.ok(point.attrs['aria-label'].includes('선간 지대'),id);}
-    const css=read('assets/app/css/screens/map.css');assert.match(css,/\.tc-map-framed\.is-interline::before/);assert.match(css,/html\[data-fx="reduced"\] #map-room \.tc-map-content \*/);
-    screen.show(['region',detail.id,'site','north-beast-corridor'],c.PCApp);assert.equal(host.querySelector('#tc-map-main-tab-map').getAttribute('aria-selected'),'true');const selectedDirectory=host.querySelectorAll('.tc-map-contact-layout .tc-map-panel').find(fold=>fold.querySelector('h2')?.textContent==='지도 지점 목록');assert.ok(selectedDirectory?.open,'주소로 선택한 지점이 들어 있는 접는 칸을 연다');assert.ok(host.visibleText(true).includes('구역 판정 — 차단 구역'));assert.ok(host.querySelector('[data-contact="north-beast-corridor"]').classList.contains('is-interline'));screen.hide();
-    const reduced=screenHarness(context,source,stateSource);reduced.media.matches=true;reduced.screen.show(['region',detail.id],reduced.c.PCApp);assert.equal(reduced.host.dataset.mapFx,'reduced');assert.equal(reduced.timers.size,0);assert.equal(reduced.timeouts.size,0);assert.ok(reduced.host.querySelector('.tc-map-interline-legend'));assert.ok(reduced.host.querySelector('[data-contact="north-beast-corridor"]').classList.contains('is-interline'));reduced.screen.hide();
+    return 'cities / zone grading / interline absent; city/karven explicitly missing';
   });
   check('playback-lifecycle-and-motion-guard',()=>{
     for(const token of ['PC.missing(',"PC.screen({id:'map-room'",'root.clearInterval(timer)','controller?.abort()',"reducedFx()||view?.kind!=='op'",'root.document.hidden',"event.key===' '","['ArrowLeft','ArrowRight']","if(state.layers.routes&&!syncEvent)","if(state.layers.synchrony)","addEventListener('pc:fx',onMotion",'clearReaction()'] )assert.ok(source.includes(token),token);
@@ -244,7 +191,7 @@ export default function verifyMap({add,read,context,app,historyIds,archiveIds,op
     const {c,host,screen,timers,media,timeouts,audio}=screenHarness(context,source,stateSource);
     const show=p=>screen.show(p,c.PCApp),button=name=>host.all().find(n=>n.dataset.action===name),click=(name,key)=>{const b=host.all().find(n=>n.dataset.action===name&&(key===undefined||n.dataset.key===key));assert.ok(b,name);host.emit('click',b);};
     show([]);assert.ok(host.textContent.includes('북부전선'));
-    const search=host.querySelector('#tc-map-search');search.value='no-such-map-record';host.emit('input',search);assert.ok(host.textContent.includes('MAP RECORD NOT FOUND'));click('clear-search');assert.ok(host.querySelector('#tc-map-count').textContent.includes('32'));click('filter','synchrony');assert.ok(host.querySelector('#tc-map-count').textContent.includes('10'));
+    const search=host.querySelector('#tc-map-search');search.value='no-such-map-record';host.emit('input',search);assert.ok(host.textContent.includes('MAP RECORD NOT FOUND'));click('clear-search');assert.ok(host.querySelector('#tc-map-count').textContent.includes('29'));click('filter','synchrony');assert.ok(host.querySelector('#tc-map-count').textContent.includes('10'));
     for(const p of [['op','no-such-op'],['region','no-such-region'],['incident','missing'],['synchrony','missing'],['pilgrimage','missing'],['verdict','missing']]){show(p);assert.ok(host.textContent.includes('MAP RECORD NOT FOUND'),p.join('/'));}
     const d=context.ProjectCurseMapRoom;
     for(const r of d.regions)show(['region',r.id]);

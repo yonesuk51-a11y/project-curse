@@ -169,9 +169,7 @@
       ),
       possessionBlock(framework.reverseSiteCivilians),
       laughingBlock(framework.laughingTaken),
-      risenBlock(framework.risenCorpses),
-      anchorBlock(framework.anchorCall),
-      mindBlock(framework.reverseMind)
+      risenBlock(framework.risenCorpses)
     );
   }
 
@@ -205,37 +203,6 @@
     return title ? h('p', null, h('a', { href: PC.href('field-manual') }, `현장 지침의 ${title} 보기`, h('i', { 'aria-hidden': 'true', text: ' ›' }))) : null;
   }
 
-  // 앵커 잔류물의 부름(2026-11-21 사용자 추천안 승인) — 잔류물 곁에 오래 머문 사람의 착란 네 단계. 원인은 확인되지 않았다.
-  function anchorBlock(item) {
-    if (!item) return null;
-    return h('details.tc-disclosure.tc-hist-sub', { id: 'tc-ref-rule-anchor' },
-      h('summary', null, h('span', null, h('b', { text: item.label }))),
-      h('div.tc-disclosure-body', null,
-        h('p', { text: item.rule }),
-        stageGrid(item.stages, '잔류물 착란 단계'),
-        h('p', { text: item.handling }),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: item.status }), h('p', { text: item.caution })),
-        manualLink(item.manualSection)
-      )
-    );
-  }
-
-  // 리버스 정신 반응(2026-11-21 사용자 추천안 승인) — 현실의 정신 질환을 가리키는 말로 쓰지 않는다.
-  function mindBlock(item) {
-    if (!item) return null;
-    return h('details.tc-disclosure.tc-hist-sub', { id: 'tc-ref-rule-mind' },
-      h('summary', null, h('span', null, h('b', { text: item.label }))),
-      h('div.tc-disclosure-body', null,
-        h('p', { text: item.rule }),
-        h('ul.tc-hist-grid.tc-hist-grid--4', null, item.symptoms.map((symptom) =>
-          h('li', null, lbl(symptom.code), h('b', { text: symptom.name }), h('p', { text: symptom.text }))
-        )),
-        h('p', { text: item.handling }),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: item.status }), h('p', { text: item.caution }))
-      )
-    );
-  }
-
   // 테이커(2026-11-21 사용자 설정, 2026-11-25 '웃는 피탈자'에서 이름을 바꿈) — 괴이화 없이 살인 충동만 남는다. 판정을 통과한다. 첫 기록과 교범 항목으로 잇는다.
   function laughingBlock(item) {
     if (!item) return null;
@@ -263,98 +230,14 @@
   function arrivalsBody() {
     const a = chronology()?.worldFramework?.arrivals;
     if (!a) return PC.missing('ARRIVALS MISSING', 'worldFramework.arrivals', '도래자 자료가 없습니다.');
-    const index = a.record ? findIndex(a.record) : -1;
     const kv = (rows) => h('dl.tc-hist-kv', null, rows.filter(([, value]) => value).map(([term, value]) => h('div', null, h('dt', { text: term }), h('dd', { text: value }))));
     return h('div.tc-hist-ref', { id: 'tc-ref-arrivals' },
       h('p', { text: a.rule }),
       kv(a.distinctions),
-      h('div.tc-note.tc-note--caution', null, h('b', { text: '머무는 대가' }), h('p', { text: a.cost })),
-      h('div.tc-hist-parts', { 'aria-label': '도래자 분류' }, a.races.map((race) => h('details.tc-disclosure.tc-hist-sub', { id: `tc-ref-arrival-${race.id}` },
-        h('summary', null, h('span', null, h('b', { text: race.name }), h('small', { text: race.look }))),
-        h('div.tc-disclosure-body', null,
-          kv([['힘', race.power], ['약속', race.bind], ['대가', race.cost], ['주로 보이는 곳', race.region], ['협력', race.work]]),
-          race.note ? h('p.tc-hint', { text: race.note }) : null
-        )
-      ))),
-      h('div.tc-hist-parts', null,
-        h('div.tc-note.tc-note--evidence', { id: 'tc-ref-arrival-contract' }, h('b', { text: a.contract.title }), h('p', { text: a.contract.text }),
-          h('ul.tc-hist-signs', null, a.contract.clauses.map((line) => h('li', { text: line })))),
-        h('div.tc-note.tc-note--evidence', { id: 'tc-ref-arrival-squad' }, h('b', { text: a.squad.title }), h('p', { text: a.squad.text }),
-          h('ul.tc-hist-signs', null, a.squad.rules.map((line) => h('li', { text: line }))))
-      ),
-      h('div.tc-note.tc-note--danger', null, h('b', null, a.dispute.title, ' ', verdictTag(a.dispute.grade)), h('p', { text: a.dispute.text })),
-      h('ul.tc-hist-grid.tc-hist-grid--2.tc-hist-affairs', { 'aria-label': '세력과의 거래' }, a.dealings.map((deal) =>
-        h('li', null, h('b', { text: deal.who }), verdictTag(deal.grade), h('p', { text: deal.text }))
-      )),
-      h('details.tc-disclosure.tc-hist-sub', { id: 'tc-ref-arrival-district' },
-        h('summary', null, h('span', null, h('b', { text: a.district.title }), h('small', { text: '등록부 창구, 기억지기의 집, 갱신 줄' }))),
-        h('div.tc-disclosure-body', null,
-          h('p', { text: a.district.text }),
-          h('ul.tc-hist-signs', null, a.district.scenes.map((line) => h('li', { text: line })))
-        )
-      ),
-      a.stranded ? h('details.tc-disclosure.tc-hist-sub', { id: 'tc-ref-arrival-stranded' },
-        h('summary', null, h('span', null, h('b', { text: a.stranded.title }), h('small', { text: '등록이 닫힌 도래자 · 등 돌린 무리' }))),
-        h('div.tc-disclosure-body', null,
-          h('p', { text: a.stranded.text }),
-          h('ul.tc-hist-signs', null, a.stranded.lines.map((line) => h('li', { text: line }))),
-          a.stranded.dispute ? h('div.tc-note.tc-note--danger', null, h('b', null, a.stranded.dispute.title, ' ', verdictTag(a.stranded.dispute.grade)), h('p', { text: a.stranded.dispute.text })) : null
-        )
-      ) : null,
-      a.record ? h('p', null, index >= 0
-        ? h('a', { href: PC.href('history', a.record) }, `첫 계약 — ${records()[index].title}`, h('i', { 'aria-hidden': 'true', text: ' ›' }))
-        : h('span.is-missing', { text: `${a.record} (기록 없음)` })) : null,
-      h('p.tc-hist-caution', { text: `${a.status}. ${a.caution}` })
+      h('div.tc-note.tc-note--caution', null, h('b', { text: a.status }), h('p', { text: a.caution }))
     );
   }
 
-  // 이름 난 교전(2026-11-21 사용자 추천안 승인) — 교전마다 접는 칸. 병력·지형·분 단위 시각·교신·결과.
-  function battlesBody() {
-    const b = chronology()?.worldFramework?.battles;
-    if (!b) return PC.missing('BATTLES MISSING', 'worldFramework.battles', '교전 기록이 없습니다.');
-    return h('div.tc-hist-ref', { id: 'tc-ref-battles' },
-      h('p', { text: b.rule }),
-      h('div.tc-hist-parts', null, b.items.map((item) => {
-        const index = item.record ? findIndex(item.record) : -1;
-        return h('details.tc-disclosure.tc-hist-sub.tc-hist-battle', { id: `tc-ref-battle-${item.id}` },
-          h('summary', null, h('span', null, h('b', { text: item.title }), h('small', { text: `${item.date} · ${item.place}` }))),
-          h('div.tc-disclosure-body', null,
-            h('p', null, verdictTag(item.grade)),
-            h('dl.tc-hist-kv', null, item.forces.map(([side, text]) => h('div', null, h('dt', { text: side }), h('dd', { text })))),
-            h('p.tc-hint', { text: item.ground }),
-            h('section.tc-hist-fragment.is-log', null, h('span.tc-hist-fragment-label', { text: '현장 시각' }), logBlock(item.timeline.join('\n'))),
-            h('section.tc-hist-fragment.is-quote', null, h('span.tc-hist-fragment-label', { text: '교신 발췌' }),
-              h('ul.tc-hist-radio', null, item.radio.map((line) => h('li', { text: line })))),
-            h('div.tc-note.tc-note--danger', null, h('b', { text: '남은 것' }), h('p', { text: item.result })),
-            item.after ? h('p.tc-hint', { text: item.after }) : null,
-            item.record ? h('p', null, index >= 0
-              ? h('a', { href: PC.href('history', item.record) }, `함께 읽을 기록 — ${records()[index].title}`, h('i', { 'aria-hidden': 'true', text: ' ›' }))
-              : h('span.is-missing', { text: `${item.record} (기록 없음)` })) : null,
-            manualLink(item.manual)
-          )
-        );
-      })),
-      h('p.tc-hist-caution', { text: b.caution })
-    );
-  }
-
-  // 레드존 방어선과 시설(2026-11-21 사용자 추천안 승인) — 다섯 겹, 시설 표, 블랙존, 해상 차단선
-  function defenseBody() {
-    const d = chronology()?.worldFramework?.redzoneDefense;
-    if (!d) return PC.missing('DEFENSE MISSING', 'worldFramework.redzoneDefense', '레드존 방어선 자료가 없습니다.');
-    return h('div.tc-hist-ref', { id: 'tc-ref-redzone-defense' },
-      h('p', { text: d.rule }),
-      h('ol.tc-hist-layers', { 'aria-label': '레드존 방어선 다섯 겹' }, d.layers.map((layer) =>
-        h('li', null, h('b', { text: layer.name }), h('p', null, layer.text, h('small.tc-hist-failure', { text: ` 무너진 사례 — ${layer.failure}` })))
-      )),
-      refTable(d.facilities),
-      h('div.tc-hist-parts', null,
-        h('div.tc-note.tc-note--danger', null, h('b', { text: d.blackzone.name }), h('p', { text: d.blackzone.text }), h('p.tc-hint', { text: d.blackzone.caution })),
-        h('div.tc-note.tc-note--evidence', null, h('b', { text: d.sea.name }), h('p', { text: d.sea.text }), h('p.tc-hint', { text: `무너진 사례 — ${d.sea.failure}` }))
-      ),
-      h('p.tc-hist-caution', { text: d.status })
-    );
-  }
 
   // 그늘의 조직(2026-11-21 사용자 추천안 승인) — P.O.H·S.O.N·프리윌. 조직마다 접는 칸 하나, 사건은 판정 등급과 함께.
   function orgsBody() {
@@ -369,7 +252,7 @@
           h('p', { text: org.text }),
           refTable(org.structure),
           org.rules?.length ? h('ul.tc-hist-signs', null, org.rules.map((rule) => h('li', { text: rule }))) : null,
-          h('ul.tc-hist-grid.tc-hist-grid--2.tc-hist-affairs', { 'aria-label': `${org.name} 사건` }, org.scenarios.map((sc) => {
+          org.scenarios?.length ? h('ul.tc-hist-grid.tc-hist-grid--2.tc-hist-affairs', { 'aria-label': `${org.name} 사건` }, org.scenarios.map((sc) => {
             const index = sc.record ? findIndex(sc.record) : -1;
             return h('li', null,
               h('b', { text: sc.title }),
@@ -380,7 +263,7 @@
                 ? h('p', null, h('a', { href: PC.href('history', sc.record) }, '연표 기록 보기', h('i', { 'aria-hidden': 'true', text: ' ›' })))
                 : h('span.is-missing', { text: `${sc.record} (기록 없음)` })) : null
             );
-          })),
+          })) : null,
           org.faction && factions[org.faction]
             ? h('p', null, h('a', { href: PC.href('faction-info', org.faction) }, `세력 분석에서 ${factions[org.faction].name} 보기`, h('i', { 'aria-hidden': 'true', text: ' ›' })))
             : null
@@ -452,109 +335,19 @@
     );
   }
 
-  // 구역 판정과 존의 층(2026-11-21 사용자 추천안 승인) — 구역 판정은 땅의 상태, 판정 등급은 기록의 상태다. 둘을 섞지 않는다.
-  function zoneBody() {
-    const zone = chronology()?.worldFramework?.zoneGrading;
-    if (!zone) return PC.missing('ZONE GRADES MISSING', 'worldFramework.zoneGrading', '구역 판정 데이터가 없습니다.');
-    return h('div.tc-hist-ref', null,
-      h('div.tc-hist-ref-lead', null,
-        h('p', { text: zone.rule }),
-        h('div.tc-note.tc-note--evidence', null, h('b', null, bi('ZONE RULE', '판정 기준')), h('p', { text: zone.handling }))
-      ),
-      h('ul.tc-hist-grid.tc-hist-grid--3', null, zone.grades.map((grade) =>
-        h('li', null, lbl(grade.code), h('b', { text: grade.name }), h('p', { text: grade.text }), h('p.tc-hist-zone-example', { text: grade.example }))
-      )),
-      h('details.tc-disclosure.tc-hist-sub', null,
-        h('summary', null, h('span', null, h('b', { text: '존의 일곱 층 — 바깥에서 안쪽으로' }))),
-        h('ol.tc-hist-layers', null, zone.layers.map((layer) =>
-          h('li', { class: layer.event ? 'is-event' : null },
-            h('b', null, layer.name, layer.event ? PC.tag('사건 층', 'danger') : null),
-            h('p', { text: layer.text })
-          )
-        ))
-      ),
-      h('details.tc-disclosure.tc-hist-sub', null,
-        h('summary', null, h('span', null, h('b', { text: '존 이름을 붙이는 세 층' }))),
-        h('ul.tc-hist-grid.tc-hist-grid--3', null, zone.naming.map((name) =>
-          h('li', null, lbl(name.code), h('b', { text: name.name }), h('p', { text: name.text }))
-        )),
-        // 실제 이름 예 — 공식 판정명 / 현지 관습명 / 귀환자 구어
-        h('ul.tc-hist-grid.tc-hist-grid--5', { 'aria-label': '존 이름 예' }, (zone.zones || []).map((item) =>
-          h('li', null, h('b', { text: item.official }), h('p', { text: `현지 — ${item.local}` }), h('p', { text: `구어 — ${item.spoken}` }))
-        ))
-      ),
-      h('div.tc-note.tc-note--caution', null, h('b', { text: zone.status }), h('p', { text: zone.caution }))
-    );
-  }
-
-  // 국가 간 정세(2026-11-21 사용자 추천안 승인) — 결론이 기록되지 않은 상황만 적는다. 관련 기록으로 잇는다.
-  function interstateBody() {
-    const affairs = chronology()?.worldFramework?.interstateAffairs;
-    if (!affairs) return PC.missing('INTERSTATE MISSING', 'worldFramework.interstateAffairs', '국가 간 정세 데이터가 없습니다.');
-    return h('div.tc-hist-ref', null,
-      h('div.tc-hist-ref-lead', null,
-        h('p', { text: affairs.rule }),
-        h('div.tc-note.tc-note--caution', null, h('b', null, bi('OPEN SITUATIONS', '결론 없는 상황')), h('p', { text: affairs.status }))
-      ),
-      h('ul.tc-hist-grid.tc-hist-grid--2.tc-hist-affairs', null, affairs.items.map((item) =>
-        h('li', null,
-          h('b', { text: item.title }),
-          h('p.tc-hist-affair-parties', { text: item.parties }),
-          PC.tag(item.status, 'caution'),
-          h('p', { text: item.text }),
-          h('p.tc-hist-affair-open', { text: `정해지지 않은 점 — ${item.open}` }),
-          h('p.tc-hist-affair-links', null, (item.records || []).map((id) => {
-            const index = findIndex(id);
-            return index >= 0
-              ? h('a', { href: PC.href('history', id) }, records()[index].title, h('i', { 'aria-hidden': 'true', text: ' ›' }))
-              : h('span.is-missing', { text: `${id} (기록 없음)` });
-          }))
-        )
-      ))
-    );
-  }
-
-  // 세계가 지고 있다(2026-11-21 사용자 결정) — 종말 시계는 정보 추정. 항목마다 판정 등급을 함께 보인다.
-  function declineBody() {
-    const decline = chronology()?.worldFramework?.worldDecline;
-    if (!decline) return PC.missing('DECLINE MISSING', 'worldFramework.worldDecline', '세계가 지고 있다 데이터가 없습니다.');
-    const groups = [...new Set(decline.items.map((item) => item.group))];
-    return h('div.tc-hist-ref', null,
-      h('div.tc-hist-ref-lead', null,
-        h('p', { text: decline.rule }),
-        h('div.tc-note.tc-note--danger', null, h('b', null, decline.clock.label, ' ', verdictTag(decline.clock.grade)), h('p', { text: decline.clock.text }))
-      ),
-      groups.map((group) => h('details.tc-disclosure.tc-hist-sub', null,
-        h('summary', null, h('span', null, h('b', { text: group }))),
-        h('ul.tc-hist-grid.tc-hist-grid--2.tc-hist-affairs', null, decline.items.filter((item) => item.group === group).map((item) =>
-          h('li', null, h('b', { text: item.title }), verdictTag(item.grade), h('p', { text: item.text }))
-        ))
-      )),
-      h('div.tc-note.tc-note--caution', null, h('b', { text: decline.status }), h('p', { text: '판정 등급이 ‘정보 추정’이나 ‘증언 기반’인 항목은 확정된 사실이 아니다.' }))
-    );
-  }
-
   // 리버스 아래의 삶(2026-11-21 사용자 결정) — zoneLife·worldOrder·fieldCulture 52항목을 주제 일곱 갈래로 보인다.
   // 항목마다 한 줄 훅과 문서 모양을 먼저 보이고, 본문은 접는다(전체 보기에서는 펼친 채로 그린다). 끝에 이어지는 기록을 단다.
-
-  // 무대 도시(2026-11-21 사용자 결정) — 카르벤 격리시, 마로아 자치시
-  function cities() {
-    return chronology()?.worldFramework?.cities || [];
-  }
 
   function lifeItems() {
     const framework = chronology()?.worldFramework || {};
     return ['zoneLife', 'worldOrder', 'fieldCulture'].flatMap((key) => framework[key]?.items || []);
   }
 
-  // 이어지는 기록의 이름표 — 삶 항목, 구술 증언, 카르벤 격리시, 주민 일지
+  // 이어지는 기록의 이름표 — 삶 항목, 구술 증언
   function refTitles() {
     const framework = chronology()?.worldFramework || {};
     const titles = new Map(lifeItems().map((item) => [item.id, item.title]));
     (framework.oralTestimony?.items || []).forEach((entry) => titles.set(entry.id, `증언 — ${entry.speaker.split(' / ')[0]}`));
-    cities().forEach((city) => titles.set(city.id, city.label));
-    const diary = cities().find((city) => city.id === 'karven')?.diary;
-    if (diary) titles.set('diary', diary.title);
     return titles;
   }
 
@@ -595,7 +388,6 @@
             h('ol', null, item.excerpt.lines.map((line) => h('li', null, richText(line))))
           ) : null,
           stageGrid(item.stages, `${item.title} 단계`),
-          wantedList(item.wanted),
           (item.tables || []).map((table) => refTable(table)),
           manualLink(item.manualSection),
           // 2026-11-22 사용자 결정: 메타 설명(현실에서 따온 것, 자캐에 쓰는 법)은 기록 본문과 따로 '자캐에 쓰기' 줄로
@@ -631,37 +423,6 @@
     );
   }
 
-  // 카르벤 주민 일지(2026-11-21 사용자 결정) — release(실제 공개일)가 지난 장만 보인다. 오늘 열린 장에는 표지를 단다.
-  function localDay() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }
-
-  // 주민 일지 — 카르벤은 #history/ref/diary, 다른 도시는 #history/ref/diary-<도시>(2026-11-22 다마 감시구 추가)
-  function diaryBody(cityId = 'karven') {
-    const diary = cities().find((city) => city.id === cityId)?.diary;
-    if (!diary?.entries?.length) return PC.missing('DIARY MISSING', `worldFramework.cities[${cityId}].diary`, '주민 일지가 없습니다.');
-    const today = localDay();
-    const open = diary.entries.filter((entry) => entry.release <= today);
-    return h('div.tc-hist-ref', { id: cityId === 'karven' ? 'tc-ref-diary' : `tc-ref-diary-${cityId}` },
-      h('div.tc-hist-ref-lead', null,
-        h('p', { text: diary.source }),
-        h('div.tc-note.tc-note--evidence', null, h('b', null, bi('RECOVERED DIARY', `${open.length}/${diary.entries.length}장`)), h('p', { text: diary.limit }))
-      ),
-      h('ol.tc-hist-diary', null, open.map((entry) =>
-        h('li.tc-paper', { 'data-stamp': '회수 사본' },
-          h('header', null, h('time.tc-code', { text: entry.date }), h('b', { text: entry.title }), entry.release === today ? PC.tag('오늘 올라온 장', 'evidence') : (freshLife().has(entry.id) ? PC.tag('새 장', 'evidence') : null)),
-          entry.lines.map((line) => h('p', { text: line }))
-        )
-      )),
-      open.length < diary.entries.length ? h('p.tc-hist-diary-pending', { text: diary.pending }) : null,
-      h('dl.tc-kv', null,
-        h('div', null, h('dt', { text: '작성자' }), h('dd', { text: diary.author })),
-        h('div', null, h('dt', { text: '받는 곳' }), h('dd', { text: diary.recipient }))
-      )
-    );
-  }
-
   // 묶음 항목의 작은 표 — 은어, 금지곡, 축일, 훈련 과정, 계급·훈장. 좁은 화면에서는 칸 제목을 줄마다 붙인다.
   function refTable(table) {
     if (!table?.rows?.length) return null;
@@ -676,60 +437,11 @@
     );
   }
 
-  // 무대 도시(2026-11-21 사용자 추천안 승인) — 구역 판정 이름은 zoneGrading에서 읽는다. 소문은 소문 표지를 단다.
-  // 카르벤에는 2041 항구구 기록 링크가 붙는다.
-  function cityBody(city) {
-    const framework = chronology()?.worldFramework || {};
-    if (!city) return PC.missing('CITY FILE MISSING', 'worldFramework.cities', '도시 기록이 없습니다.');
-    const grades = framework.zoneGrading?.grades || [];
-    const recordIndex = city.record ? findIndex(city.record) : -1;
-    return h('div.tc-hist-ref', { id: `tc-ref-${city.id}` },
-      h('div.tc-hist-ref-lead', null,
-        city.hook ? h('p.tc-hist-city-hook', { text: city.hook }) : null,
-        h('p', { text: city.rule }),
-        h('div.tc-note.tc-note--evidence', null, h('b', null, bi('CITY FILE', city.region)), h('p', { text: city.population }))
-      ),
-      h('ul.tc-hist-grid.tc-hist-grid--3.tc-hist-city', null, city.districts.map((district) => {
-        const grade = grades.find((item) => item.code === district.grade);
-        return h('li', null,
-          lbl(district.code),
-          h('b', { text: district.name }),
-          grade ? PC.tag(grade.name, ['SEALED', 'QUARANTINE', 'SILENT'].includes(grade.code) ? 'danger' : 'caution') : h('span.is-missing', { text: `${district.grade} (판정 없음)` }),
-          h('p.tc-hist-city-places', { text: district.places }),
-          h('p', { text: district.note })
-        );
-      })),
-      city.record ? h('p.tc-hist-city-record', null, recordIndex >= 0
-        ? h('a', { href: PC.href('history', city.record) }, `연표 기록 — ${records()[recordIndex].title}`, h('i', { 'aria-hidden': 'true', text: ' ›' }))
-        : h('span.is-missing', { text: `${city.record} (기록 없음)` })) : null,
-      h('details.tc-disclosure.tc-hist-sub', null,
-        h('summary', null, h('span', null, h('b', { text: '도시에 도는 소문' }), h('small', { text: `${city.rumors.length}건` }))),
-        h('ul.tc-hist-rumors', null, city.rumors.map((rumor) => h('li', null, PC.tag('소문', 'evidence'), h('p', { text: rumor }))))
-      ),
-      h('div.tc-note.tc-note--caution', null, h('b', { text: city.status }), h('p', { text: city.caution }))
-    );
-  }
-
-  // 수배 목록 — 호출명, 분류, 혐의, 주의. 실명은 쓰지 않는다.
-  function wantedList(entries) {
-    if (!entries?.length) return null;
-    return h('ul.tc-hist-wanted', { 'aria-label': '수배 목록' }, entries.map((entry) =>
-      h('li', null,
-        h('header', null, lbl(entry.code), h('b', { text: entry.alias })),
-        h('p.tc-hist-wanted-kind', { text: entry.kind }),
-        h('p', { text: entry.charge }),
-        h('p.tc-hist-wanted-note', { text: entry.note })
-      )
-    ));
-  }
-
   // 구술 증언집(2026-11-21 사용자 추천안 승인) — 받아 적은 말이다. 사실 확인은 하지 않았다. 대사는 문장 개정 대상이 아니다.
   function testimonyBody() {
     const oral = chronology()?.worldFramework?.oralTestimony;
     if (!oral) return PC.missing('ORAL TESTIMONY MISSING', 'worldFramework.oralTestimony', '구술 증언집 데이터가 없습니다.');
-    // 2026-12-14: 증언이 가리키는 항목은 삶 항목 세 묶음 어디에나 있을 수 있다.
-    const fw = chronology()?.worldFramework || {};
-    const life = [...(fw.zoneLife?.items || []), ...(fw.worldOrder?.items || []), ...(fw.fieldCulture?.items || [])];
+    const life = lifeItems();
     return h('div.tc-hist-ref', null,
       h('div.tc-hist-ref-lead', null,
         h('p', { text: oral.rule }),
@@ -828,25 +540,16 @@
       h('div.tc-disclosure-body', null, body)
     );
     const lifeCount = lifeItems().length;
+    // 2026-12-15 사용자 결정(설정 리메이크): 사용자 설정·원작·처음 뼈대만 남기고 묶음을 셋으로 줄였다.
     return h('div.tc-hist-refs', null,
       item('WORLD RULES', '세계의 기본 규칙', '존재 구분·발현 대가·몸과 죽음의 규칙·도래자', h('div.tc-hist-parts', null,
         frameworkBody(),
-        sub('도래자 — 건너와 머무는 이들', '길잡이·기억지기·잠수꾼, 이름 계약', arrivalsBody())
+        sub('도래자 — 건너와 머무는 이들', '괴이도 피탈자도 아닌 이계의 존재', arrivalsBody())
       )),
-      item('LAND AND STATES', '땅과 나라', '구역 판정·국가 간 정세·방어선·교전·그늘의 조직', h('div.tc-hist-parts', null,
-        sub('구역 판정과 존의 층', '여섯 판정·일곱 층·세 이름', zoneBody()),
-        sub('국가 간 정세', '결론이 기록되지 않은 상황', interstateBody()),
-        sub('세계가 지고 있다', '종말 시계와 열 기록', declineBody()),
-        sub('레드존 방어선과 시설', '다섯 겹·방어 시설·블랙존·해상 차단선', defenseBody()),
-        sub('이름 난 교전', '성채 문·연료선·셋째 역·연료 창고·해안 철수선', battlesBody()),
-        sub('그늘의 조직', 'P.O.H·S.O.N·프리윌', orgsBody())
-      )),
-      item('LIFE UNDER REVERSE', '리버스 아래의 삶', `일곱 갈래 ${lifeCount}항목 · 한 줄씩 먼저`, lifeBody()),
-      item('VOICES AND PLACES', '목소리와 장소', `${cities().map((city) => city.label).join('·')}·주민 일지 ${cities().filter((city) => city.diary).length}·구술 증언`, h('div.tc-hist-parts', null,
-        cities().map((city) => sub(city.label, `${city.region} · ${city.districts?.length || 0}구와 소문`, cityBody(city))),
-        sub(cities().find((city) => city.id === 'karven')?.diary?.title || '주민 일지', '날마다 한 장씩 올라온다', diaryBody()),
-        cities().filter((city) => city.id !== 'karven' && city.diary).map((city) => sub(city.diary.title, `${city.label} · 날마다 한 장씩`, diaryBody(city.id))),
-        sub('구술 증언집', 'S.I.D 사회 기록반', testimonyBody())
+      item('PEOPLE AND ORDER', '사람과 조직', `${lifeCount}항목 · 그늘의 조직 · 구술 증언`, h('div.tc-hist-parts', null,
+        lifeBody(),
+        sub('그늘의 조직', 'P.O.H·S.O.N·프리윌', orgsBody()),
+        sub('구술 증언', '기록관과 국경 순찰대원', testimonyBody())
       )),
       item('UNCONFIRMED', '확인되지 않은 것들', '세 규칙·일본 기술 도약의 계보', h('div.tc-hist-parts', null,
         sub('확인되지 않은 세 규칙', '관측·봉쇄·능력 상한', observationsBody()),
@@ -954,7 +657,7 @@
       eraIndex()
     );
     const world = h('div.tc-hist-tabbody', null,
-      h('p.tc-hist-tab-lead', { text: '여기에는 사건 대신 세계가 돌아가는 방식을 모았다. 기본 규칙, 땅과 나라, 사람들의 삶, 도시와 목소리로 나눠 본다.' }),
+      h('p.tc-hist-tab-lead', { text: '여기에는 사건 대신 세계가 돌아가는 방식을 모았다. 기본 규칙, 사람과 조직, 확인되지 않은 것으로 나눠 본다.' }),
       refNotice = h('div.tc-hist-refnotice'),
       referenceStack()
     );
@@ -962,7 +665,7 @@
       id: 'tc-hist', label: '세계 기록 보기', active: 'chrono',
       items: [
         { id: 'chrono', title: '사건 연표', hint: `${list.length}개 사건 · ${eras.length}개 시대`, body: chrono },
-        { id: 'world', title: '세계 설정', hint: '규칙·땅과 나라·삶·도시와 목소리', body: world }
+        { id: 'world', title: '세계 설정', hint: '규칙·사람과 조직·미확인', body: world }
       ]
     });
     indexView = h('div.tc-hist-indexview', null,
@@ -1233,9 +936,7 @@
     root.clearTimeout(refTimer);
     refNotice?.replaceChildren();
     root.document.querySelectorAll('.tc-hist-refs .is-target').forEach((el) => el.classList.remove('is-target'));
-    // 2026-12-14 오컬트 갈래 정리로 합치거나 뺀 항목의 옛 주소는 이어받은 항목으로 연다.
-    const alias = chronology()?.worldFramework?.refAliases?.[id];
-    const target = id ? root.document.getElementById(`tc-ref-${alias || id}`) : null;
+    const target = id ? root.document.getElementById(`tc-ref-${id}`) : null;
     if (!target) {
       refNotice?.append(PC.missing('REFERENCE NOT FOUND', `history/ref/${id || ''}`, '세계 기록에 이 항목이 없습니다.'));
       return;

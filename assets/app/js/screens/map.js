@@ -2,10 +2,9 @@
 (function(root){
 'use strict';
 
-function detailTerrain(detail,interlineMarkup=''){
+function detailTerrain(detail){
       if(detail.terrain==='front') return `
         <path class="pc-detail-terrain pc-detail-terrain--front" d="M0 84 C142 38 238 104 365 62 S614 98 728 47 884 76 1000 32 L1000 540 0 540 Z"></path>
-        ${interlineMarkup}
         <g class="pc-detail-front-grid"><path d="M40 463 L198 381 344 408 501 334 646 286 788 183 958 84"></path><path d="M119 510 L263 420 431 449 566 366 731 321 903 202"></path><path d="M176 78 V475 M356 42 V458 M538 68 V407 M716 31 V338 M875 56 V246"></path></g>
         <path class="pc-detail-front-barrier" d="M598 430 C666 365 702 297 764 248 S858 161 954 104"></path>`;
       if(detail.terrain==='northsea') return `
@@ -28,7 +27,6 @@ function detailTerrain(detail,interlineMarkup=''){
         <path class="pc-detail-silence" d="M555 0 L1000 0 1000 540 716 540 C665 420 607 367 555 248 Z"></path>`;
     }
 function operationTerrain(operation){
-      if(['op-interline-night-patrol','op-red-moat-negotiation','op-empty-seat-returner-screening'].includes(operation.id)) return '';
       if(operation.id==='op-deadzone-recovery'){
         return `
           <path class="pc-op-terrain pc-op-terrain--dead" d="M0 28 C153 72 286 17 426 73 S704 28 1000 86 L1000 540 0 540 Z"></path>
@@ -65,10 +63,6 @@ function operationTerrain(operation){
     }
   const PC=root.PCApp, {h}=PC;
   const D=root.ProjectCurseMapRoom, X=root.ProjectCurseMapScreenData;
-  const worldHistory=()=>root.ProjectCurseWorldHistoryData;
-  const worldCities=()=>worldHistory()?.worldFramework?.cities||[];
-  const worldCity=id=>worldCities().find(city=>city.id===id)||null;
-  const zoneGrading=()=>worldHistory()?.worldFramework?.zoneGrading;
   const P=root.ProjectCursePilgrimageState, V=root.ProjectCurseVerdictArchiveState, O=root.ProjectCurseOperationState;
   // 효과음 — 사건 이름은 terminal-fx-data.js(stepCues·scenarioCues·verdictCue). 음향이 꺼져 있으면 아무 일도 없다.
   const fxData=root.ProjectCurseTerminalFx||{}, sfx=name=>{if(name)root.PCAudio?.cue(name);};
@@ -153,7 +147,7 @@ function operationTerrain(operation){
   const frameLabels={friendly:'아군',hostile:'적대',unknown:'미확인',civilian:'민간'};
   const contactFrame=item=>affiliationTable.affiliation[item.affiliation]||affiliationTable.type[item.type]||affiliationTable.tone[item.tone]||'unknown';
   const contactWord=item=>({facility:'시설',fortress:'성채',castle:'성채',checkpoint:'검문',settlement:'마을',incident:'사건',anomaly:'이상',cult:'교단',returned:'귀환',signal:'관측',line:'관측',zone:'구역',ruin:'폐허'})[item.type||item.kind]||'';
-  const observation=item=>!item.city&&(!!item.synchrony||/관측|검문|성채|감청|계측|감시/.test(item.title||item.label||''));
+  const observation=item=>!!item.synchrony||/관측|검문|성채|감청|계측|감시/.test(item.title||item.label||'');
   function frameIcon(item,p){
     const kind=contactFrame(item),stroke=color(kind,p);
     const shape=kind==='civilian'?svg('circle',{cx:20,cy:20,r:15}):svg('path',{d:shapes[kind],transform:'translate(20 20) scale(1.25)'});
@@ -224,7 +218,6 @@ function operationTerrain(operation){
     const p=canonical(raw),[kind,id,sub,site]=p;
     if(!p.length)return {kind:'index',title:'작전 지도'};
     if(kind==='op'&&p.length===2&&operation(id))return {kind:'op',item:operation(id),title:operation(id).label};
-    if(kind==='city'&&p.length===2){const item=worldCity(id);if(item)return {kind:'city',item,title:item.label};}
     if(kind==='region'){
       const d=detail(id),r=region(id);
       if(d&&(p.length===2||(p.length===4&&sub==='site'&&d.sites.some(s=>s.id===site))))return {kind:'detail',item:d,site:d.sites.find(s=>s.id===site),title:d.sites.find(s=>s.id===site)?.label||d.label};
@@ -269,13 +262,6 @@ function operationTerrain(operation){
   // 이미지 안에 움직임을 넣지 않아 셸의 효과 설정으로 즉시 멈출 수 있다.
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   const svg=(name,attrs={},children='')=>`<${name}${Object.entries(attrs).map(([k,v])=>` ${k}="${esc(v)}"`).join('')}>${children}</${name}>`;
-  function interlineGraphic(detail,layer,p){
-    const shape=detail.interline?.shape;
-    if(!layer||!shape?.band||!Array.isArray(shape.edges)||!shape.label)return '';
-    const edges=shape.edges.map(d=>svg('path',{class:'pc-detail-interline-edge',d,fill:'none',stroke:p['ch-ink'],'stroke-width':1.5,'stroke-opacity':.52,'stroke-dasharray':'5 7'})).join('');
-    const label=svg('text',{class:'pc-detail-interline-label',x:shape.label.x,y:shape.label.y,fill:p['ch-ink'],stroke:p.bg,'stroke-width':4,'paint-order':'stroke','font-family':'sans-serif','font-size':18,'letter-spacing':1},esc(layer.name));
-    return svg('path',{class:'pc-detail-interline-band',d:shape.band,fill:p['ch-ink'],'fill-opacity':.12,stroke:'none'})+edges+label;
-  }
   const shapes={normal:'M-9 -7H9V7H-9Z',friendly:'M-9 -7H9V7H-9Z',hostile:'M0 -11L10 0 0 11-10 0Z',unknown:'M0-7C-10-17-17-4-7 0C-17 10-4 17 0 7C10 17 17 4 7 0C17-10 4-17 0-7Z',unstable:'M-9-7H9V7H-9ZM-5-4L5 4M5-4L-5 4',split:'M-5-9H-13V6H-5M5-6H13V9H5M-2-11L2-4-2 4 2 11',lost:'M-9-7H9V7H-9ZM-12-11L12 11M12-11L-12 11',facility:'M-9-9H9V9H-9ZM-5-5H5V5H-5Z',incident:'M0-11L11 9H-11ZM0-4V2M0 5V6',anomaly:'M-5-10H5L11 0 5 10H-5L-11 0Z',cult:'M-8-9H8V9H-8ZM0-6V6M-5-1H5',fortress:'M-10 9V-9H-4V-4H4V-9H10V9Z',returned:'M0-10L10 0 0 10-10 0ZM-5 0H5M1-4L5 0 1 4',line:'M-11-8H11V8H-11ZM-7 4L7-4',zone:'M-10-10H10V10H-10ZM-7 7L7-7',signal:'M-8-8H8V8H-8ZM-12 0H12M0-12V12',ruin:'M-10 9V-8H-3V1H3V-4H10V9Z',settlement:'M-10 0L0-10 10 0V9H-10Z'};
   function palette(){const c=root.getComputedStyle(host);return Object.fromEntries(['bg','panel','panel-2','line','line-2','text','text-2','ch','ch-ink','ir','ir-ink','od','od-ink','amber','amber-ink','red','red-ink','blood','blood-ink','coyote','coyote-ink'].map(k=>[k,c.getPropertyValue('--'+k).trim()]));}
   function color(kind,p){return ['hostile','split','lost','incident','zone'].includes(kind)?p['red-ink']:kind==='cult'?p['blood-ink']:['unstable','anomaly'].includes(kind)?p['amber-ink']:['normal','friendly','secured','allied'].includes(kind)?p['od-ink']:p['ir-ink'];}
@@ -334,17 +320,10 @@ function operationTerrain(operation){
     const model={canvas,terrain,effects,points,preview,groupHelp,body,p,routes,zones,base,camera,contacts,previewContact:null};
     model.entries=contacts.map(c=>{
       const frame=contactFrame(c),year=c.year,signal=observation(c),when=year==null?X.copy.timelineUnknown:`${year}년 기록`;
-    const node=dated(h('a.tc-map-point.tc-map-framed',{href:PC.href('map-room',...c.path),'aria-label':`${c.title} · ${frameLabels[frame]}${c.zoneLayer?` · ${c.zoneLayer}`:''} · ${when} · X ${c.x} Y ${c.y}`,title:`${c.title} · ${when}`,draggable:'false',dataset:{contact:c.id,affiliation:frame,zoneLayer:c.zoneLayer},class:[c.selected?'is-selected':'',c.zoneLayer?'is-interline':''].filter(Boolean).join(' ')||null},
+    const node=dated(h('a.tc-map-point.tc-map-framed',{href:PC.href('map-room',...c.path),'aria-label':`${c.title} · ${frameLabels[frame]} · ${when} · X ${c.x} Y ${c.y}`,title:`${c.title} · ${when}`,draggable:'false',dataset:{contact:c.id,affiliation:frame},class:c.selected?'is-selected':null},
       h('img.tc-map-frame-icon',{src:frameIcon(c,p),alt:'',draggable:'false'}),h('span.tc-map-frame-word',{'aria-hidden':'true',text:contactWord(c)}),
-      c.zoneLayer?h('span.tc-sr',{text:c.zoneLayer}):null,
         c.source?.overview?h('span.tc-map-group-count',{'aria-hidden':'true',text:''}):null,
         signal?h('span.tc-map-observation',{'aria-hidden':'true'},h('i.tc-map-signal-line'),h('i.tc-map-signal-flow'),h('span.tc-map-signal-status',{text:'신호'})):null),{year});
-      if(c.city){
-        node.classList.add('tc-map-city-point');
-        node.dataset.cityId=c.city.id;
-        node.setAttribute('aria-label',c.title+' · 대략 위치');
-        node.setAttribute('title',c.title+' · 대략 위치');
-      }
       points.append(node);return {c,node,signal};
     });
     mapModels.set(canvas,model);updateCamera(model);
@@ -368,7 +347,7 @@ function operationTerrain(operation){
     const overviews=new Set(model.entries.filter(({c})=>c.source?.overview).map(({c})=>c.source.region));
     for(const {c,node} of model.entries){
       const inside=c.x>=x&&c.x<=x+w&&c.y>=y&&c.y<=y+ht;
-      const bundled=grouped&&!c.city&&!c.source?.overview&&overviews.has(c.source?.region);
+      const bundled=grouped&&!c.source?.overview&&overviews.has(c.source?.region);
       node.hidden=!inside||bundled;node.setAttribute('style',`left:${(c.x-x)/w*100}%;top:${(c.y-y)/ht*100}%`);
       const badge=node.querySelector('.tc-map-group-count');
       if(badge){const count=grouped?model.entries.filter(entry=>!entry.c.source?.overview&&entry.c.source?.region===c.source.region&&timeState(entry.c.year)!=='future').length:0;badge.textContent=count?String(count):'';badge.hidden=!count;}
@@ -420,23 +399,9 @@ function operationTerrain(operation){
   }
   function openPreview(model,contact,focus=true){
     if(timeState(contact.year)==='future')return;
-    const visual=contact.city?null:evidenceFor(contact);model.previewContact=contact;model.preview.hidden=false;
+    const visual=evidenceFor(contact);model.previewContact=contact;model.preview.hidden=false;
     for(const entry of model.entries){
       entry.node.classList[entry.c.id===contact.id?'add':'remove']('is-selected');
-    }
-    if(contact.city){
-      const city=worldCity(contact.city.id);
-      if(!city){
-        PC.clear(model.preview).append(PC.missing('CITY FILE MISSING','worldFramework.cities['+contact.city.id+']','도시 기록이 없습니다.'));
-        return;
-      }
-      PC.clear(model.preview).append(
-        h('div.tc-map-preview-head',null,h('h3',{tabindex:-1,text:city.label}),action('닫기','preview-close',model.canvas.dataset.mapId)),
-        citySummary(city),
-        cityLinks(city)
-      );
-      if(focus)model.preview.querySelector('h3')?.focus({preventScroll:true});
-      return;
     }
     const figure=visual?h('figure.tc-evidence',{'data-dtg':visual.dtg,'data-place':visual.place,'data-coords':visual.coords,'data-record':visual.record||visual.assetId},
       h('div.tc-evidence-media',null,PC.img(visual.src,{alt:visual.alt||visual.title||contact.title,sizes:'(max-width: 600px) 90vw, 320px'})),
@@ -452,7 +417,7 @@ function operationTerrain(operation){
       const silent=!!(silence&&c.synchrony),lost=lostSignal===c.id;node.dataset.signalState=silent?'silent':lost?'lost':'active';
       node.querySelector('.tc-map-signal-status').textContent=silent?'무응답':lost?'신호 끊김':'신호';
       const when=c.year==null?X.copy.timelineUnknown:`${c.year}년 기록`;
-      node.setAttribute('aria-label',`${c.title} · ${frameLabels[contactFrame(c)]}${c.zoneLayer?` · ${c.zoneLayer}`:''} · ${when} · X ${c.x} Y ${c.y}${silent?' · 무응답':lost?' · 신호 끊김':''}`);
+      node.setAttribute('aria-label',`${c.title} · ${frameLabels[contactFrame(c)]} · ${when} · X ${c.x} Y ${c.y}${silent?' · 무응답':lost?' · 신호 끊김':''}`);
     }
   }
   function stopSignals(){root.clearTimeout(signalTimer);root.clearTimeout(signalRestoreTimer);signalTimer=0;signalRestoreTimer=0;lostSignal=null;syncSignals();}
@@ -468,9 +433,9 @@ function operationTerrain(operation){
   function legend(){
     const p=palette();return h('ul.tc-map-legend',{'aria-label':'지도 기호 범례'},[['normal','아군 / 정상'],['hostile','적대'],['unknown','알 수 없음 / 상충'],['unstable','불안정'],['split','신호 분열'],['lost','신호 소실'],['facility','시설'],['incident','사건'],['cult','교단'],['fortress','성채'],['anomaly','이상현상'],['returned','귀환'],['line','관측선'],['zone','지역'],['signal','동시 관측'],['ruin','폐허'],['settlement','정착지']].map(([k,t])=>h('li',null,h('img',{src:uri(symbol(k,20,20,'',p),'0 0 40 40',p),alt:'',width:26,height:26}),h('span',{text:t}))));
   }
-  function frameLegend(layer=null){
-    const p=palette(),interlineLegend=layer?.name&&layer?.text?h('div.tc-map-interline-legend',null,h('span.tc-map-interline-swatch',{'aria-hidden':'true'}),h('b',{text:layer.name}),h('span',{text:layer.text})):layer;
-    return h('div.tc-map-frame-legend',null,h('ul.tc-map-legend',{'aria-label':'작전 부호 틀 범례'},Object.entries(frameLabels).map(([kind,label])=>h('li',null,h('img',{src:frameIcon({affiliation:kind},p),alt:'',width:32,height:32}),h('span',{text:label})))),txt('점선 틀·점선 구역: 연도 알 수 없음'),txt(X.copy.signalBoundary),interlineLegend);
+  function frameLegend(){
+    const p=palette();
+    return h('div.tc-map-frame-legend',null,h('ul.tc-map-legend',{'aria-label':'작전 부호 틀 범례'},Object.entries(frameLabels).map(([kind,label])=>h('li',null,h('img',{src:frameIcon({affiliation:kind},p),alt:'',width:32,height:32}),h('span',{text:label})))),txt('점선 틀·점선 구역: 연도 알 수 없음'),txt(X.copy.signalBoundary));
   }
   function layers(group,labels){return h('div.tc-seg.tc-map-layers',{role:'group','aria-label':group==='layers'?'지도 레이어':'상세 지도 레이어'},labels.map(([key,label])=>action(label,'layer',`${group}:${key}`,{'aria-pressed':String(state[group][key])})));}
   const mapFrame=(code,status,graphic,...tail)=>h('section.tc-panel.tc-bracket.tc-map-board',null,h('header.tc-map-board-head',null,h('span.tc-map-live',null,h('i',{'aria-hidden':'true',text:'●'}),'지도',h('span.tc-full-only',{text:'LIVE'})),h('span.tc-code.tc-full-only',{text:code}),h('span',{text:status})),graphic,h('p.tc-map-coordinates',null,'복원 좌표 · 길을 찾는 데 쓰지 마세요.',h('span.tc-full-only',{text:' / RECONSTRUCTED COORDINATES / NOT FOR NAVIGATION'})),...tail);
@@ -491,18 +456,12 @@ function operationTerrain(operation){
     const markers=D.markers.filter(m=>(r.id==='world'||m.region===r.id&&!m.overview)&&(uncertain(m.confidence)?state.layers.estimated:state.layers.confirmed));
     if(selected&&!markers.some(m=>m.id===selected.id))markers.push(selected);
     const contacts=markers.map(m=>({...resolveSite(m),source:m,year:itemYear(m),title:m.title,path:m.overview?['region',m.region]:['marker',m.id],selected:selected?.id===m.id}));
-    if(r.id==='world')for(const city of worldCities()){
-      const position=X.cityMapPositions?.[city.id];
-      if(!position)continue;
-      contacts.push({id:'city-'+city.id,city,source:{region:position.region},year:null,title:city.label,type:'city',x:position.x,y:position.y,path:['city',city.id]});
-    }
     if(state.layers.synchrony)for(const e of syncEvent?[syncEvent]:D.synchronyEvents)for(const point of e.points.filter(pt=>r.id==='world'||pt.region===r.id)){
       contacts.push({...point,source:{...point,history:e.history},year:itemYear(e),synchrony:true,title:point.label,path:['synchrony',e.id,point.id],selected:point.id===syncPoint?.id});
     }
     return {board:mapFrame(r.code,r.status,mapGraphic(r.label,r.viewBox,body,contacts,p,routes,[],{id:r.id,zones:state.layers.zones?D.zones.filter(z=>r.id==='world'||z.region===r.id):[]}),yearBar(),layers('layers',[['confirmed','확인'],['estimated','추정·증언'],['zones','오염 지역'],['routes','이동 경로'],['synchrony','2042 동시 관측']]),frameLegend()),contacts};
   }
   function contactSummary(contact){
-    if(contact.city)return '대략 위치';
     return (contact.year==null?X.copy.timelineUnknown:contact.year+'년 기록')+' · X '+contact.x+' / Y '+contact.y;
   }
   function directory(contacts){
@@ -521,44 +480,6 @@ function operationTerrain(operation){
     const n=r.nomenclature,notation=n?foldPanel('REGISTERED NOMENCLATURE','기록 표기와 범위','기본 표제·지리 범위와 현지·폐기 표기.',kv([['기록 표제',`${n.primary} / ${n.short}`],['지리 범위',n.scope],['현지·구어',n.aliases.map(a=>a.label).join(' · ')],['폐기 표기',n.legacy.map(a=>a.label).join(' · ')]])):null;
     return panel(r.code,r.label,txt(r.description),kv([['현재 상태',r.status],['자료 상태',r.confidence]]),note('확인 한계',n?.boundary||X.copy.navigation),notation,
       linkCollection('REGIONAL DRILLDOWN','지역 상세 지도',D.drilldowns.filter(d=>d.region===r.id).map(d=>link(d.label,'map-room','region',d.id)),'이 지역에 등록된 상세 지도.'));
-  }
-  function cityGradeCount(city){
-    const counts=new Map();
-    for(const district of city.districts||[])counts.set(district.grade,(counts.get(district.grade)||0)+1);
-    const grades=zoneGrading()?.grades||[];
-    return h('div.tc-map-city-grade-counts',null,[...counts].map(([code,count])=>{
-      const grade=grades.find(item=>item.code===code);
-      return grade?h('span.tc-map-city-grade-count',null,h('b',{text:grade.name}),h('span',{text:String(count)+'곳'})):PC.missing('CITY GRADE NOT FOUND',code,'도시 구역 판정 자료가 없습니다.');
-    }));
-  }
-  function cityDistricts(city){
-    const districts=city.districts||[],grades=zoneGrading()?.grades||[];
-    if(!districts.length)return PC.missing('CITY DISTRICTS MISSING','worldFramework.cities['+city.id+'].districts','도시 구역 자료가 없습니다.');
-    return disclosure('CITY DISTRICTS','구역 '+districts.length+'곳',h('ul.tc-map-bullets',null,districts.map(district=>{
-      const grade=grades.find(item=>item.code===district.grade);
-      return h('li',null,h('b',{text:district.name}),grade?h('span.tc-map-city-district-grade',{text:' · '+grade.name}):PC.missing('CITY GRADE NOT FOUND',district.grade,'도시 구역 판정 자료가 없습니다.'));
-    })),{open:false,hint:'구역 이름과 행정 범위를 확인한다.'});
-  }
-  function citySummary(city){
-    const rumors=city.rumors||[];
-    return h('div.tc-map-stack.tc-map-city-summary',
-      null,
-      city.hook?txt(city.hook):PC.missing('CITY HOOK MISSING','worldFramework.cities['+city.id+'].hook','도시 요약 자료가 없습니다.'),
-      kv([['권역',city.region],['위치','대략 위치'],['구역 수',String((city.districts||[]).length)+'곳'],['판정 분포',cityGradeCount(city)]]),
-      note('대략 위치','정확한 위치는 정해지지 않았다. 표식은 권역 안의 추정 위치다.'),
-      cityDistricts(city),
-      rumors.length?disclosure('CITY RUMORS','도시에 도는 소문',list(rumors),{open:false,hint:rumors.length+'건 · 확인되지 않은 소문'}):PC.missing('CITY RUMORS MISSING','worldFramework.cities['+city.id+'].rumors','도시 소문 자료가 없습니다.')
-    );
-  }
-  function cityLinks(city){
-    const links=[link('세계 기록에서 도시 보기','history','ref',city.id)];
-    if(city.diary)links.push(link('주민 일지 보기','history','ref',city.id==='karven'?'diary':'diary-'+city.id));
-    if(city.record)links.push(link('연결 사건 기록','history',city.record));
-    links.push(link('세계 지도 보기','map-room','region','world'));
-    return h('div.tc-btnrow',{'aria-label':'도시 연결 기록'},links);
-  }
-  function cityView(city){
-    return h('div.tc-map-stack',null,panel('APPROXIMATE CITY LOCATION',city.label,citySummary(city),cityLinks(city)));
   }
   function markerIntel(m){
     const s=resolveSite(m),inc=incident(m.incident);const near=detail(X.markerDetails[m.id]);const scenario=X.scenarioStageByItem[m.id]?.[0];
@@ -610,26 +531,15 @@ function operationTerrain(operation){
       return panel('ROUTE SEQUENCE',r.label,h('p.tc-hint',{text:`위험도: ${risks[r.risk]}. 신호 상태: ${routeSignals[r.signal] || r.signal}. 적용 규칙: ${r.rule}.`}),h('div.tc-btnrow',null,neighbor(-1),neighbor(1)),linkCollection('ROUTE LOCATIONS','경로의 다른 지점',others,'이동 경로와 연결된 지점.'));
     }):note('연결 경로','연결 경로가 복원되지 않았다.');
   }
-  function zoneGradePanel(d){
-    if(d.zoneGradeStatus==='not-applicable'){
-      if(d.zoneGradeCode!==null||!d.zoneGradeReason)return PC.missing('ZONE GRADE DATA NOT FOUND',d.id,'구역 판정 자료가 없습니다.');
-      return foldPanel('U.A.C ZONE GRADING','구역 판정 — 판정 대상 아님','행정 범위의 판정이며 위험도가 아니다.',txt(d.zoneGradeReason),txt('구역 판정은 행정이 어디까지 닿는지이며 위험도가 아니다.'));
-    }
-    const grade=zoneGrading()?.grades?.find(item=>item.code===d.zoneGradeCode);
-    if(!grade)return PC.missing('ZONE GRADE NOT FOUND',`${d.id} · ${d.zoneGradeCode??'코드 없음'}`,'구역 판정 자료가 없습니다.');
-    return foldPanel('U.A.C ZONE GRADING',`구역 판정 — ${grade.name}`,'행정 범위의 판정이며 위험도가 아니다.',txt(grade.text),h('span.tc-map-zone-grade-code.tc-code.tc-full-only',{text:d.zoneGradeCode}),txt('구역 판정은 행정이 어디까지 닿는지이며 위험도가 아니다.'));
-  }
   function detailView(v){
     const d=v.item,site=v.site,p=palette(),box='0 0 1000 540',routes=[],overlays=[];
-    const interlineLayer=d.interline?zoneGrading()?.layers?.find(layer=>layer.name===d.interline.layerName):null;
-    const interlineSites=new Set(d.interline?.siteIds||[]);
-    let body=grid(box,p)+detailTerrain(d,d.interline&&interlineLayer?interlineGraphic(d,interlineLayer,p):'');
+    let body=grid(box,p)+detailTerrain(d);
     const overlay=(s,markup)=>overlays.push({year:itemYear(s),markup});
     if(state.detailLayers.threats)for(const s of d.sites)overlay(s,svg('circle',{cx:s.x,cy:s.y,r:{critical:78,high:62,medium:48,low:34}[riskFor(s)],fill:'none',stroke:riskFor(s)==='critical'?p['red-ink']:p.amber,'stroke-width':1,'stroke-dasharray':'3 5','vector-effect':'non-scaling-stroke'}));
     if(state.detailLayers.comms)for(const s of d.sites){const comm=commFor(s);if(['open','partial'].includes(comm))overlay(s,svg('circle',{cx:s.x,cy:s.y,r:comm==='open'?88:66,fill:'none',stroke:p.ir,'stroke-width':1,'stroke-dasharray':comm==='open'?'none':'8 6','vector-effect':'non-scaling-stroke'}));}
     if(state.detailLayers.distortion)for(const [i,s] of d.sites.entries())if(['anomaly','unknown'].includes(s.type)||s.confidence==='disputed')overlay(s,svg('ellipse',{cx:s.x,cy:s.y,rx:74+i%2*15,ry:42+i%3*8,fill:'none',stroke:p.coyote,'stroke-dasharray':'2 6','vector-effect':'non-scaling-stroke'}));
     if(state.detailLayers.routes)for(const r of d.routes)routes.push({points:r.points,kind:r.className==='hostile'?'hostile':'normal',muted:!!site&&!r.siteIds.includes(site.id)});
-    const contacts=d.sites.map(s=>({...resolveSite(s),source:s,district:d,year:itemYear(s),title:s.label,path:['region',d.id,'site',s.id],selected:site?.id===s.id,zoneLayer:interlineSites.has(s.id)?interlineLayer?.name:undefined}));
+    const contacts=d.sites.map(s=>({...resolveSite(s),source:s,district:d,year:itemYear(s),title:s.label,path:['region',d.id,'site',s.id],selected:site?.id===s.id}));
     const info=site?resolveSite(site):d,inc=site?incident(site.incident):null;
     const scenario=site?X.scenarioStageByItem[site.id]?.[0]:null;
     const regionalLinks=[link('세계','map-room','region','world'),link(region(d.region).label,'map-room','region',d.region),site?link('구역 개요','map-room','region',d.id):null].filter(Boolean);
@@ -638,13 +548,12 @@ function operationTerrain(operation){
       h('nav.tc-map-route-nav',{'aria-label':'지역 경로'},site?link('← 구역 개요','map-room','region',d.id):link('← 세계 지도','map-room','region','world'),linkCollection('REGIONAL BREADCRUMBS','다른 지도 갈래',regionalLinks.slice(site?1:2),'세계 지도와 지역 지도를 오간다.')),
       h('div.tc-map-layout.tc-map-contact-layout',null,
         h('div.tc-map-stack',null,
-          mapFrame(d.code,d.status,mapGraphic(d.label,box,body,contacts,p,routes,[],{id:d.id,confidence:d.confidence,zones:overlays}),yearBar(),layers('detailLayers',[['routes','경로'],['threats','위험 반경'],['comms','통신권'],['distortion','공간 왜곡']]),frameLegend(d.interline?(interlineLayer||PC.missing('ZONE LAYER NOT FOUND',d.interline.layerName,'지도 층 자료가 없습니다.')):null)),
+          mapFrame(d.code,d.status,mapGraphic(d.label,box,body,contacts,p,routes,[],{id:d.id,confidence:d.confidence,zones:overlays}),yearBar(),layers('detailLayers',[['routes','경로'],['threats','위험 반경'],['comms','통신권'],['distortion','공간 왜곡']]),frameLegend()),
           directory(contacts)
         ),
         h('aside.tc-map-stack',null,
           intelPanel(
             panel(site?'SELECTED SITE':'REGIONAL DRILLDOWN',site?.label||d.label,txt(site?.meta||d.description),kv([['현재 상태',info.status],['사건 지점',`${d.sites.length}곳`],['복원 신뢰도',site?confidence[site.confidence]:d.confidence],...(site?[['좌표',`X ${site.x} / Y ${site.y}`],['위험도',risks[riskFor(site)]],['통신',commFor(site).toUpperCase()],['연결 경로',String(d.routes.filter(r=>r.siteIds.includes(site.id)).length)],['사건 코드',inc?.code,{fullOnly:true}]]:[])]),note('확인 한계',d.warning),inc?txt(inc.summary):null,references(site||d),scenario?link(scenarios[scenario].title,'map-room','pilgrimage',scenario):null),
-            zoneGradePanel(d),
             visuals.length?foldPanel('EVIDENCE MATERIAL','증거·현장 기록','시각 자료와 연결된 보고를 모았다.',visuals):null,
             site?routeSequence(d,site):null
           )
@@ -859,14 +768,13 @@ function operationTerrain(operation){
   }
   function viewTab(v){
     if(['region','detail'].includes(v.kind))return 'map';
-    if(v.kind==='city')return 'map';
     if(['op'].includes(v.kind))return 'operations';
     if(['marker','synchrony','withheld'].includes(v.kind))return 'signals';
     if(['pilgrimage','verdicts','verdict'].includes(v.kind))return 'field';
     return 'map';
   }
   function tabViews(v){
-    const mapBody=v.kind==='index'?mapOverview():v.kind==='city'?cityView(v.item):['region','detail'].includes(v.kind)?(v.kind==='region'?regionView(v):detailView(v)):mapLanding();
+    const mapBody=v.kind==='index'?mapOverview():['region','detail'].includes(v.kind)?(v.kind==='region'?regionView(v):detailView(v)):mapLanding();
     const operationBody=v.kind==='op'?operationView(v.item):operationDirectory();
     const signalBody=['marker','synchrony'].includes(v.kind)?regionView(v):v.kind==='withheld'?panel('POSITION WITHHELD',v.item.title,txt(v.item.meta),note('위치 공개 보류',X.copy.withheld),references(v.item,{history:v.item.history,factions:v.item.factionKeys}),link('관측 지역','map-room','region',v.item.regionId)):h('div.tc-map-stack',null,signalIndex(),linkCollection('SIGNAL LOCATIONS','관측 지역·동시 관측',[
       ...D.regions.map(item=>link(item.label,'map-room','region',item.id)),...D.synchronyEvents.map(item=>link(item.title,'map-room','synchrony',item.id))

@@ -78,37 +78,20 @@
 
     // 세계 기록 안의 항목(2026-11-21) — 리버스 아래의 삶 52항목(표의 첫 칸: 은어·곡명·축일·계급), 구술 증언, 도시, 공개된 일지
     const W = chron.worldFramework || {};
-    ['zoneLife', 'worldOrder', 'fieldCulture'].flatMap((key) => W[key]?.items || []).forEach((item) => {
+    (W.worldOrder?.items || []).forEach((item) => {
       const rows = (item.tables || []).flatMap((table) => table.rows);
       add('history', ['history', 'ref', item.id], item.title, {
         sub: `리버스 아래의 삶 · ${item.group}`,
-        keys: [item.hook, ...rows.map((row) => row[0]), ...(item.wanted || []).flatMap((entry) => [entry.alias, entry.code]), ...(item.stages || []).map((stage) => stage.name)],
-        text: [item.hook, item.text, ...rows.map((row) => row.join(' ')), ...(item.wanted || []).map((entry) => `${entry.kind} ${entry.charge}`)]
+        keys: [item.hook, ...rows.map((row) => row[0]), ...(item.stages || []).map((stage) => stage.name)],
+        text: [item.hook, item.text, ...rows.map((row) => row.join(' '))]
       });
     });
     (W.oralTestimony?.items || []).forEach((entry) => add('history', ['history', 'ref', entry.id], `증언 — ${entry.speaker}`, { sub: '구술 증언집', keys: [entry.place], text: entry.lines }));
-    const cities = W.cities || [];
-    const today = new Date();
-    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    cities.forEach((city) => {
-      add('history', ['history', 'ref', city.id], city.label, { sub: city.region, keys: (city.districts || []).map((district) => district.name), text: [city.rule, ...(city.rumors || [])] });
-      if (city.diary) {
-        const open = (city.diary.entries || []).filter((entry) => entry.release <= day);
-        add('history', ['history', 'ref', city.id === 'karven' ? 'diary' : `diary-${city.id}`], city.diary.title, { sub: '주민 일지', keys: open.map((entry) => entry.title), text: open.flatMap((entry) => entry.lines) });
-      }
-    });
-
-    // 도래자(2026-11-21) — 종족 이름으로 바로 찾는다
+    // 도래자(2026-11-21)
     const arrivals = W.arrivals;
     if (arrivals) {
-      add('history', ['history', 'ref', 'arrivals'], '도래자', { sub: '세계의 기본 규칙', keys: ['이계 종족', '이름 계약', '등록표'], text: [arrivals.rule, arrivals.cost] });
-      (arrivals.races || []).forEach((race) => add('history', ['history', 'ref', `arrival-${race.id}`], `도래자 — ${race.name}`, { sub: race.region, keys: [race.name], text: [race.look, race.power, race.cost] }));
-      if (arrivals.stranded) add('history', ['history', 'ref', 'arrival-stranded'], arrivals.stranded.title, { sub: '도래자', keys: ['남은이', '반등록자', '등 돌린 무리'], text: [arrivals.stranded.text, ...arrivals.stranded.lines] });
-      if (arrivals.district) add('history', ['history', 'ref', 'arrival-district'], arrivals.district.title, { sub: '도래자', keys: ['등불 골목', '등록부 출장소', '갱신 줄'], text: [arrivals.district.text, ...arrivals.district.scenes] });
+      add('history', ['history', 'ref', 'arrivals'], '도래자', { sub: '세계의 기본 규칙', keys: ['이계 종족', '수인'], text: [arrivals.rule, arrivals.caution] });
     }
-
-    // 이름 난 교전(2026-11-21)
-    (W.battles?.items || []).forEach((item) => add('history', ['history', 'ref', `battle-${item.id}`], item.title, { sub: `${item.date} · ${item.place}`, keys: ['교전'], text: [item.result, ...item.radio] }));
 
     // 세력 — 약어 세력은 한글 역할(roleLabel)로도 찾는다
     Object.entries(root.ProjectCurseFactionAnalysis?.factions || {}).forEach(([id, faction]) => {

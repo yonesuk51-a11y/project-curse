@@ -12,9 +12,8 @@
     version:'regional-drilldown-v5',
     districts:[
       {
-        id:'eastasia-northern-front',region:'eastasia',terrain:'front',zoneGradeCode:'CORDON',
+        id:'eastasia-northern-front',region:'eastasia',terrain:'front',
         label:'북부 차단선',code:'NORTH / CONTINUOUS BARRIER',status:'ADVANTAGE / WAR ACTIVE',confidence:'78%',
-        interline:{layerName:'선간 지대',boundaryIds:['north-third-line','north-sixth-line'],siteIds:['north-false-rescue-origin','north-reclaimed-sites','north-beast-corridor'],shape:{band:'M520 338 C602 269 639 207 690 153 S824 44 900 20 C939 31 969 82 1000 142 C911 202 841 263 775 328 S644 447 566 500 C543 457 527 397 520 338 Z',edges:['M520 338 C602 269 639 207 690 153 S824 44 900 20','M566 500 C644 447 709 388 775 328 S911 202 1000 142'],label:{x:698,y:304}}},
         description:'북동아시아 전선이다. 세 시기의 선을 되살려 겹쳤다. 2018년 전쟁이 나며 무너진 감시선, 2026년 탈환선, 2038년에 흩어 깐 감시망이다. 다만 선 번호가 올라갔다고 전쟁이 끝났다는 뜻은 아니다.',
         warning:'구조 요청자의 목소리나 호출명만 믿고 예비대를 움직이지 말 것. 서로 떨어진 두 계측 노드에 남은 반환 지문이 같아야 한다.',
         visual:{
@@ -61,7 +60,7 @@
         ]
       },
       {
-        id:'europe-north-sea-blockade',region:'europe',terrain:'northsea',zoneGradeCode:'SEALED',
+        id:'europe-north-sea-blockade',region:'europe',terrain:'northsea',
         label:'피의 호수 봉쇄선',code:'EUROPE / BLOOD LAKE BLOCKADE',status:'RESIDUAL / BLOCKADE ACTIVE',confidence:'84%',
         description:'세 가지를 겹쳐 놓은 사건 지역이다. 1986년 유닛2가 들어간 길, F.H.C의 회수 기록, 그 뒤에 쳐진 북해 봉쇄선이다. 현장 위치 몇 곳은 검열로 가려졌다. 지점 사이 거리도 길 찾기에 쓰지 않는다.',
         warning:'호수가 어디서 왔는지, 실종된 사람들이 어떻게 됐는지는 확인되지 않았다. 남은 반응만 보고 호수가 옮겨 갔다거나 불어났다고 결론짓지 말 것.',
@@ -110,7 +109,7 @@
         ]
       },
       {
-        id:'gbf-western-marches',region:'southamerica',terrain:'forest',zoneGradeCode:'UNMEASURED',
+        id:'gbf-western-marches',region:'southamerica',terrain:'forest',
         label:'서부 순례 회랑',code:'GBF / WESTERN MARCHES',status:'ROUTE OVERLAP',confidence:'31%',
         description:'서부로 들어가는 길은 순례자 증언과 몬수르 교회의 종 운반 기록을 겹쳐서 다시 그렸다. 그런데 같은 길이 서로 다른 목적지로 이어진다.',
         warning:'주변이 꿈처럼 느껴지면(비현실감) 왔던 길을 거꾸로 가지 말 것. 검은 강의 강둑은 지도에서 안전한 곳이 아니다. 이 회랑의 피의 호수 흔적을 북해 사건과 연결하지 말 것.',
@@ -156,7 +155,7 @@
         ]
       },
       {
-        id:'gbf-coastal-belt',region:'southamerica',terrain:'coast',zoneGradeCode:null,zoneGradeStatus:'not-applicable',zoneGradeReason:'남방권은 동원·통신망이라 땅의 판정이 아니다.',
+        id:'gbf-coastal-belt',region:'southamerica',terrain:'coast',
         label:'남방권 해안 동원선',code:'SOUTHERN THEATER / COASTAL MOBILIZATION',status:'ACTIVE OPERATION',confidence:'46%',
         description:'해안 작전망에서는 세 가지가 한데 모인다. 혈맹 특수부대의 집결, 도시의 집단 소환, 성위대 침투 신호다. 남방권은 나라나 땅의 이름이 아니다. 동원과 통신이 닿는 범위를 가리킨다.',
         warning:'지도에 보이는 상태는 OP-BROKEN-CROWN의 최종 판단에 따라 바뀐다. 남방 혈맹과 해안 세력, 협력 성채를 한 지휘 조직으로 묶어 보지 말 것.',
@@ -202,7 +201,7 @@
         ]
       },
       {
-        id:'gbf-inner-refuges',region:'southamerica',terrain:'deep-forest',zoneGradeCode:'UNMEASURED',
+        id:'gbf-inner-refuges',region:'southamerica',terrain:'deep-forest',
         label:'피난 성채 지대',code:'GBF / INNER REFUGES',status:'NO CENTRAL AUTHORITY',confidence:'18%',
         description:'대흑림 안쪽의 정착지에서는 나라 대신 성채와 촌락, 교회가 서로 피난처가 되어 준다. 다만 지도 위 거리는 걸어서 잰 기록과 맞지 않는다.',
         warning:'성채 자체가 하나의 교단일 수 있다. 불빛이 없는 성채와 오래된 싸움터는 돌아서 갈 것.',
@@ -247,7 +246,7 @@
         ]
       },
       {
-        id:'deadzone-return-corridor',region:'northamerica',terrain:'dead',zoneGradeCode:'QUARANTINE',
+        id:'deadzone-return-corridor',region:'northamerica',terrain:'dead',
         label:'서부 귀환 회랑',code:'DEAD ZONE / RETURN CORRIDOR',status:'QUARANTINE ACTIVE',confidence:'22%',
         description:'서부 길로만 돌아온 순례자 일곱 명의 진술이 이곳에서 겹친다. 다만 지도에는 오간 길 가운데 돌아오는 구간만 남았다.',
         warning:'들어가는 길을 거꾸로 계산해 내지 말 것. 무전에서 자기 목소리가 들리면 가던 방향을 바로 바꿀 것.',
@@ -308,7 +307,7 @@
         ]
       },
       {
-        id:'deadzone-kingdom-graves',region:'northamerica',terrain:'ruins',zoneGradeCode:'SILENT',
+        id:'deadzone-kingdom-graves',region:'northamerica',terrain:'ruins',
         label:'고대 왕국 묘역',code:'DEAD ZONE / KINGDOM GRAVES',status:'HISTORICAL SIGNALS',confidence:'14%',
         description:'이 묘역에는 망한 왕국과 버려진 요새가 겹쳐 있다. 그런데 어떤 성채는 이름과 주인이 사라진 뒤에도 순례자를 받아들인다.',
         warning:'불빛 없는 요새에 응답하지 말 것. 고유 무기는 누가 봉인했는지 확인되기 전까지 거둬 오지 말 것.',
@@ -353,7 +352,7 @@
         ]
       },
       {
-        id:'deadzone-silent-interior',region:'northamerica',terrain:'silent',zoneGradeCode:'SILENT',
+        id:'deadzone-silent-interior',region:'northamerica',terrain:'silent',
         label:'무응답 내륙',code:'DEAD ZONE / SILENT INTERIOR',status:'MAP TERMINATES HERE',confidence:'7%',
         description:'내륙은 조용한 땅(무응답 구역)이다. 지도도 위성도 순례자 진술도 여기서 모두 끊긴다. 표식 대부분은 위치가 아니라, 마지막으로 통신한 시각을 지도 좌표처럼 바꿔 놓은 값이다.',
         warning:'이 지도는 길 안내가 아니다. 자기가 보내지 않은 구조 신호나 개인 식별 신호에는 응답하지 말 것.',

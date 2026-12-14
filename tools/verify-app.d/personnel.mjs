@@ -43,7 +43,8 @@ export default function ({ add, read, context, app, historyIds, archiveIds, opId
   // 2026-11-22 사용자 승인 — 도래자 둘과 프리윌 호송 분대장 추가로 28명에서 31명.
   // 2026-11-28 사용자 캐릭터 로덴(프리윌 하운드울프) 추가로 32명.
   // 2026-12-14 오컬트 갈래 정리로 등불 골목 메밀묵집 주인(도깨비)을 빼서 31명(사용자 승인).
-  add('addition-register-separate', additions.length === 31 && additions.every((record) => record.register === 'addition' && !legacyIds.has(record.id) && P.byId[record.id] === record) &&
+  // 2026-12-15 설정 리메이크(사용자 결정): 추천으로 들어온 인물 여덟을 빼서 31→23.
+  add('addition-register-separate', additions.length === 23 && additions.every((record) => record.register === 'addition' && !legacyIds.has(record.id) && P.byId[record.id] === record) &&
     new Set(additions.map((record) => record.id)).size === additions.length && P.groups.every((group) => !additionGroupIds.has(group.id)),
     `${additions.length} additions`);
   add('addition-records-complete', additions.every((record) => record.registerYear && record.role && record.overview && record.limits?.length &&
@@ -51,8 +52,9 @@ export default function ({ add, read, context, app, historyIds, archiveIds, opId
     (record.affiliations || []).every((item) => F.factions[item.key] && P.certainties[item.certainty]) &&
     (record.relationships || []).every((item) => P.byId[item.target] && P.certainties[item.certainty]) &&
     (!record.abilitySource || record.abilityCost)) && (P.additionGroups || []).every((group) => group.factionKeys.every((key) => F.factions[key])));
-  add('arrivals-freewill-have-no-portraits', ['arrival-guide-register-001', 'eimund-varkel'].every((id) =>
-    P.byId[id] && !P.byId[id].visual?.src && !P.byId[id].formerVisual?.src));
+  // 2026-12-15 설정 리메이크(사용자 결정): 프리윌 계약자 묶음에는 사용자 캐릭터 로덴만 남고, 뺀 인물 여덟은 어디에도 없다.
+  add('freewill-group-roden-only', additions.filter((record) => record.group === 'arrivals-freewill').map((record) => record.id).join('|') === 'roden' &&
+    ['tabor-lentz', 'irena-volt', 'marcus-eide', 'karven-undertaker', 'eskil-bran', 'third-announcer', 'arrival-guide-register-001', 'eimund-varkel'].every((id) => !P.byId[id]));
   add('addition-year-and-status-per-record', source.includes('record.registerYear || display().year') && source.includes("isAddition(record) ? own(source()?.statuses, id)?.label"));
   // 사용자 요청에 따른 안내문 두 어절만 교체한다. 연도·상태·대가·기록 한계는 옛 문구와 대조한다.
   add('legacy-display-facts-and-approved-intro', D?.year === '2006' && D.intro === '2006년까지 확인된 인물과 그들이 남긴 사건을 모았다. 이름을 누르면 주요 기록부터 읽을 수 있다.' &&
@@ -125,13 +127,13 @@ export default function ({ add, read, context, app, historyIds, archiveIds, opId
     const roster = () => host.querySelectorAll('[data-per-id]');
     const groups = [...P.groups, ...P.additionGroups], everyone = [...records, ...additions];
     const initial = groups.reduce((sum, group) => sum + Math.min(6, everyone.filter((person) => person.group === group.id).length), 0);
-    show([]); assert.equal(roster().length, initial); assert.equal(initial, 46); // 2026-11-22: 도래자·프리윌 인물 셋 추가로 43 -> 46, 2026-11-28: 사용자 캐릭터 로덴 추가로 47, 2026-12-14: 메밀묵집 주인을 빼서 46
+    show([]); assert.equal(roster().length, initial); assert.equal(initial, 39); // 2026-11-22: 도래자·프리윌 인물 셋 추가로 43 -> 46, 2026-11-28: 사용자 캐릭터 로덴 추가로 47, 2026-12-14: 메밀묵집 주인을 빼서 46, 2026-12-15 설정 리메이크: 추천 인물 여덟과 묶음 둘을 빼서 39
     assert.equal(host.querySelectorAll('.tc-per-index [role="tab"]').length, 2);
     assert.equal(host.querySelector('#tc-per-index-tab-legacy').getAttribute('aria-selected'), 'true');
     assert.ok(host.querySelectorAll('.tc-per-roster-fold').every(fold => fold.open === false), '명부 그룹은 제목과 한 줄 설명만 바로 보인다');
     const ids = () => roster().map((node) => node.dataset.perId);
     for (const group of groups) assert.ok(ids().filter((id) => P.byId[id].group === group.id).length <= 6);
-    assert.equal(host.querySelectorAll('[data-per-expand]').length, 2); // 2026-11-21: N.H.C 추가 명부가 7명이 되어 펼침 단추가 둘
+    assert.equal(host.querySelectorAll('[data-per-expand]').length, 1); // 2026-11-21: N.H.C 추가 명부가 7명이 되어 펼침 단추가 둘, 2026-12-15 설정 리메이크: 마르쿠스 에이데를 빼서 6명이 되어 하나
     click('perExpand', 'ushinoda-figures'); assert.equal(roster().length, initial + 4); assert.equal(navigations.length, 0);
     assert.equal(c.document.activeElement.dataset.perExpand, 'ushinoda-figures');
     assert.equal(c.document.activeElement.getAttribute('aria-expanded'), 'true');

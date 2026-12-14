@@ -91,7 +91,8 @@ export default function ({ add, read, context, app, archiveIds, opIds, historyId
   test.__archiveTest.loadVerdicts();
   const reportIds = test.ProjectCurseVerdictArchiveState.list().filter(e => e.unlocked).map(e => e.id);
   const mismatches = reportIds.filter(id => JSON.stringify(approvedVerdictDocument(test.ProjectCurseVerdictArchiveState.getDocument(id))) !== JSON.stringify(test.__archiveTest.verdictDocument(id)));
-  add('saved-verdict-render-data-parity', reportIds.length === 6 && !mismatches.length, mismatches.join(', '));
+  // 2026-12-15 설정 리메이크(사용자 결정): 시나리오 셋을 빼서 완료한 시나리오마다 열리는 판정 기록이 6→3.
+  add('saved-verdict-render-data-parity', reportIds.length === 3 && !mismatches.length, mismatches.join(', '));
   const existingOwner = test.ProjectCurseVerdictArchiveState;
   const expectedReports = Object.fromEntries(reportIds.map(id => [id, JSON.stringify(approvedVerdictDocument(existingOwner.getDocument(id)))]));
   vm.runInContext('window.ProjectCurseVerdictArchiveState = null;', test);

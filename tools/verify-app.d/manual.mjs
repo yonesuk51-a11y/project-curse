@@ -57,43 +57,31 @@ export default function ({ add, read, context, app }) {
     assert.equal(form?.link?.route?.join('/'), 'field-manual/register', '자캐 설정 안내의 등록 양식 연결');
   });
 
-  // 복무 기록(2026-11-21 사용자 결정) — 전 소속은 안내 데이터, 계측값·자격은 교범 절에서 읽는다. 실제 부대는 전 소속으로만.
+  // 복무 기록 — 2026-12-15 설정 리메이크(사용자 결정): 전 소속·출신·계측값 표·자격 절(추천)을 뺐다. 사용자 설정 셋(정신 이상 수치·마지막 서명·시민 등급)만 남고, 정신 이상 수치·테이커 관찰·털이 천막 줄은 7절 '피탈자 교전 규칙'으로 옮겼다.
   check('register-service-record', () => {
     const guide = context.ProjectCurseCommunityGuide?.guide?.sections || [];
-    const service = guide.find((section) => section.id === 'service');
-    assert.equal(service?.groups?.length, 4, '전 소속 묶음 넷');
-    const units = service.groups.flatMap((group) => group.items.map(([name]) => name));
-    assert.equal(new Set(units).size, units.length, '전 소속 이름이 겹치지 않는다');
-    assert.ok(!units.some((name) => /바그너|Wagner|스페츠나즈|Spetsnaz|IDF|이스라엘|러시아|우크라이나/.test(name)), '진행 중인 전쟁 부대·실제 PMC 없음');
-    assert.ok(service.paragraphs.some((text) => text.includes('전 소속으로만')), '실명 부대 사용 규칙');
+    assert.ok(!guide.some((section) => ['service', 'origin'].includes(section.id)), '전 소속·출신 안내 없음');
     const doc = context.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219;
-    const sec = doc?.sections?.find((item) => item.title === '복무 기록과 계측값');
-    const skills = doc?.sections?.find((item) => item.title === '현장 자격과 특기');
-    assert.equal(sec?.table?.rows?.length, 5, '계측값 다섯');
-    assert.ok(sec.discharge?.length && sec.physical?.length === 3 && !sec.laugh, '고르는 칸 값');
-    // 정신 이상 수치(2026-11-27 사용자 결정) — 웃음 검사를 대신한다. 경계값은 교범 표와 같아야 한다.
-    assert.ok(sec.table.rows.some((row) => row[0] === '정신 이상 수치' && row[2].includes('0–29면 통과') && row[2].includes('60 이상')), '정신 이상 수치 기준');
+    assert.ok(!doc?.sections?.some((item) => ['복무 기록과 계측값', '현장 자격과 특기'].includes(item.title)), '계측값·자격 절 없음');
+    const rule = doc?.sections?.find((item) => item.title === '피탈자 교전 규칙')?.items || [];
+    assert.ok(rule.some((t) => t.includes('정신 이상 수치는') && t.includes('0–29면 통과') && t.includes('60 이상')), '정신 이상 수치 기준(7절)');
+    assert.ok(rule.some((t) => t.includes('30분 동안 지켜본다')), '테이커 30분 관찰(7절)');
+    assert.ok(rule.some((t) => t.includes('털이 천막')), '털이 천막(7절)');
     assert.ok(/n >= 60 \? '격리 재검사' : n >= 30 \? '재검사' : '통과'/.test(manual), '정신 이상 수치 경계값이 교범과 같다');
-    assert.equal(skills?.table?.rows?.length, 14, '자격 열넷');
-    assert.ok(manual.includes("item.id === 'service'") && manual.includes("section('복무 기록과 계측값')") && manual.includes("rowsOf('현장 자격과 특기')"), '양식이 데이터에서 읽는다');
-    assert.ok(manual.includes('picked >= 3') && manual.includes('.slice(0, 3)'), '자격은 셋까지');
-    assert.ok(/n >= 90 \? '통과' : n >= 70 \? '재검사'/.test(manual), '일치율 경계값이 교범과 같다');
-    assert.ok(card.includes('function drawService') && card.includes('[0.7, 0.9]') && card.includes('serviceFilename'), '복무 기록 그림');
+    assert.equal(doc?.sections?.find((item) => item.title === '마지막 처치 — Last Light')?.lastSign?.length, 3, '마지막 서명 셋');
+    assert.equal(context.ProjectCurseCommunityGuide?.register?.citizen?.length, 5, '시민 등급 다섯');
+    assert.ok(manual.includes("section('마지막 처치 — Last Light')") && manual.includes('register.citizen'), '양식이 데이터에서 읽는다');
+    assert.ok(!["name: 'unit'", "name: 'skill'", 'fit-', "name: 'race'", "name: 'origin'", "name: 'pair'"].some((needle) => manual.includes(needle)), '뺀 칸이 다시 없다');
+    assert.ok(card.includes('function drawService') && card.includes('[0.3, 0.6]') && card.includes('serviceFilename') && !card.includes('[0.7, 0.9]'), '복무 기록 그림');
   });
 
-  // 교전 보고서·분대 편성표(2026-11-21 사용자 추천안 승인) — 자리는 교범에서, 장소·종류는 안내 데이터에서 읽는다. 점수·보상 없음.
-  check('register-report-and-squad-sheets', () => {
-    const forms = context.ProjectCurseCommunityGuide?.forms;
-    assert.ok(forms?.reportPlaces?.length >= 8 && forms?.reportKinds?.includes('계수 불일치'), '양식 값');
-    assert.ok(manual.includes('register: [registerPanel(), reportPanel(), squadPanel(), letterPanel(), contractPanel(), interviewPanel()]'), '자캐 등록 탭에 여섯(검열 편지·계약서·면담 기록 2026-11-22)');
-    assert.ok(forms?.contractClauses?.length === 5 && forms?.interviewQuestions?.length === 5 && forms?.interviewVerdicts?.length && card.includes('function drawDoc'), '계약서·면담 기록');
-    assert.ok(forms?.censorTerms?.includes('작전') && manual.includes('function censorLetter') && manual.includes('Object.values(counts).some((n) => n > 3)') && card.includes('function drawLetter'), '검열: 목록·반복 보류·그림');
-    assert.ok(manual.includes("name: 'pair'") && card.includes("'대조 짝'"), '대조 짝 칸');
-    // 마지막 편지(2026-11-22 사용자 추천안 승인) — 검열 없이 봉한다. 그림은 봉인 도장과 봉랍
-    assert.ok(manual.includes("['last', '마지막 편지']") && manual.includes('function plainLetter') && manual.includes("isLast(v) ? plainLetter(v.body) : censorLetter(v.body, [v.to, v.from])") && card.includes("letter.kind === 'last'") && card.includes("['봉인', '마지막 편지']"), '마지막 편지: 고르기·검열 없음·봉인 그림');
-    assert.ok(manual.includes("section('현장조 편성과 계수')") && manual.includes("'협력원'"), '자리는 교범 다섯과 협력원');
-    assert.ok(manual.includes('sheetTimers.report, sheetTimers.squad, sheetTimers.letter, sheetTimers.contract, sheetTimers.interview'), '떠날 때 타이머 정리');
-    assert.ok(!/점수|보상|레벨|경험치/.test(manual.slice(manual.indexOf('function reportPanel'), manual.indexOf('function registerPanel'))), '게임 장치 없음');
-    assert.ok(card.includes('function drawReport') && card.includes('function drawSquad') && card.includes('sheetFilename'), '그림');
+  // 2026-12-15 설정 리메이크(사용자 결정): 교전 보고서·분대 편성표·편지·계약서·면담 기록(추천 양식)을 뺐다. 자캐 등록 탭에는 등록증만 남는다.
+  check('register-only-form', () => {
+    assert.equal(context.ProjectCurseCommunityGuide?.forms, undefined, '양식 값 묶음 없음');
+    assert.equal(context.ProjectCurseCommunityGuide?.hub?.forms?.length, 1, '자캐 거점 양식 하나');
+    assert.ok(manual.includes('register: [registerPanel()]'), '자캐 등록 탭에 등록증만');
+    assert.ok(!/function (reportPanel|squadPanel|letterPanel|contractPanel|interviewPanel)\(/.test(manual), '뺀 양식 함수 없음');
+    assert.ok(!/function (drawReport|drawSquad|drawLetter|drawDoc|sheetNo)\(/.test(card), '뺀 양식 그림 없음');
+    assert.ok(manual.includes('[drawTimer, stampTimer, focusTimer]'), '떠날 때 타이머 정리');
   });
 }

@@ -217,24 +217,6 @@
     spaced(g, '0px');
   }
 
-  // 현장 적합성 평가 막대(2026-11-21 사용자 결정) — 오른쪽 칸 아래, 분류 줄과 아래 칸 사이에 여섯 칸. 고른 경우만
-  function fitness(g, card) {
-    if (!card.fitness?.length) return;
-    const x0 = 452;
-    const cell = Math.floor((WIDTH - 56 - x0) / card.fitness.length);
-    const y = 740;
-    g.strokeStyle = INK.line;
-    g.lineWidth = 2;
-    card.fitness.forEach((item, index) => {
-      const x = x0 + index * cell;
-      g.strokeRect(x, y - 30, cell - 6, 40);
-      spaced(g, '1px');
-      text(g, item.label, x + 8, y, { family: COND, weight: 600, size: 20, color: INK.text3, width: 60 });
-      spaced(g, '0px');
-      text(g, item.grade || '—', x + cell - 38, y + 1, { family: MONO, weight: 500, size: 24, color: item.grade ? INK.redInk : INK.text3, width: 30 });
-    });
-  }
-
   function identity(g, card) {
     const x = 452;
     const width = WIDTH - 56 - x;
@@ -247,10 +229,8 @@
     y = text(g, card.faction ? `${card.faction}${card.role ? ` · ${card.role}` : ''}` : '—', x, y + 40, { weight: 500, size: 32, width, max: 2, lineHeight: 40, color: card.faction ? INK.text : INK.text3 }) + 14;
     label(g, '배치선', x, y);
     y = text(g, card.line || '—', x, y + 38, { size: 28, width, color: card.line ? INK.text : INK.text3 }) + 14;
-    // 능력 등급(2026-11-21 사용자 결정) — 분류 칸에 함께 적는다(아래 칸과 겹치지 않게). 예: 능력자 · L2
-    label(g, card.grade ? '분류 · 능력 등급' : '분류', x, y);
-    const cls = [card.cls, card.grade].filter(Boolean).join(' · ');
-    text(g, cls || '—', x, y + 38, { size: 28, width, max: card.fitness?.length ? 1 : 2, color: cls ? INK.text : INK.text3 });
+    label(g, '분류', x, y);
+    text(g, card.cls || '—', x, y + 38, { size: 28, width, max: 2, color: card.cls ? INK.text : INK.text3 });
   }
 
   function details(g, card) {
@@ -263,22 +243,16 @@
       y = text(g, value || '—', vx, y + 2, { size: 27, width, max, lineHeight: 36, color: value ? INK.text : INK.text3 }) + 16;
     };
     if (card.source) {
-      row(card.sourceLabel || '발현 경로', card.source);
+      row('발현 경로', card.source);
       row('대가', card.cost, 2);
     } else {
       row('능력', card.cls ? '해당 없음' : '');
     }
-    // 출신·소능력·보조 장비(2026-11-21 사용자 결정) — 고른 경우만 한 줄씩. 칸이 늘면 표식·장비군·한 줄 기록을 한 줄로 줄여 아래 띠를 넘지 않게 한다.
-    const extra = [card.origin || card.unit, card.minor, card.augment].filter(Boolean).length;
-    // 전 소속(2026-11-21 사용자 결정)은 출신 줄에 붙인다. 자세한 복무 기록은 뒷면 그림(drawService)에 들어간다
-    if (card.origin) row('출신', card.unit ? `${card.origin} · 전 ${card.unit}` : card.origin);
-    else if (card.unit) row('전 소속', card.unit);
-    if (card.minor) row('소능력', `${card.minor}${card.minorCost ? ` — ${card.minorCost}` : ''}`, extra >= 2 ? 1 : 2);
-    if (card.augment) row('보조 장비', card.augment);
-    row('표식', card.tag ? `${card.tag} — ${card.tagNote || ''}` : '', extra ? 1 : 2);
-    row('장비군', (card.gear || []).join(' · '), extra ? 1 : 2);
-    if (extra < 3) row('기준점', card.anchor);
-    if (card.note) row('한 줄 기록', card.note, extra ? 1 : 2);
+    // 2026-12-15 설정 리메이크 — 출신·전 소속·소능력·보조 장비 줄을 뺐다. 복무 기록은 뒷면 그림(drawService)에 들어간다
+    row('표식', card.tag ? `${card.tag} — ${card.tagNote || ''}` : '', 2);
+    row('장비군', (card.gear || []).join(' · '), 2);
+    row('기준점', card.anchor);
+    if (card.note) row('한 줄 기록', card.note, 2);
   }
 
   function footer(g, card) {
@@ -332,14 +306,13 @@
     header(g, card, assets.emblem);
     photoBox(g, assets.photo || null);
     identity(g, card);
-    fitness(g, card);
     details(g, card);
     footer(g, card);
     return true;
   }
 
-  /* ---------- 복무 기록(뒷면) — 2026-11-21 사용자 결정 ----------
-     등록증과 같은 판형·번호로 그린다. 교범 '복무 기록과 계측값'의 경계값(일치율 70·90, 노출 한 해 30분)을 그대로 표시한다. 고른 칸만 그린다. */
+  /* ---------- 복무 기록(뒷면) — 2026-11-21 사용자 결정, 2026-12-15 설정 리메이크로 정리 ----------
+     등록증과 같은 판형·번호로 그린다. 남은 칸은 사용자 설정 셋 — 정신 이상 수치(0–100, 경계 30·60), 마지막 서명, 시민 등급. 고른 칸만 그린다. */
   function serviceRow(g, name, value, y, options = {}) {
     label(g, name, 56, y);
     return text(g, value, 300, y + 2, { size: options.size || 30, width: options.width || WIDTH - 356, max: options.max || 1, lineHeight: 40, color: options.color || INK.text }) + 18;
@@ -373,94 +346,21 @@
     y += 84;
     g.fillStyle = INK.line;
     g.fillRect(56, y, WIDTH - 112, 2);
-    y += 44;
+    y += 60;
 
-    if (sv.unit) y = serviceRow(g, '전 소속', sv.unit, y, { max: 2 });
-    if (sv.period) y = serviceRow(g, '복무 기간', sv.period, y, { size: 28 });
-    if (sv.discharge) y = serviceRow(g, '퇴역 사유', sv.discharge, y, { size: 28, color: /대가|말소|수배/.test(sv.discharge) ? INK.redInk : INK.text });
-
-    // 자격 칩
-    if (sv.skills?.length) {
-      label(g, '자격·특기', 56, y);
-      let x = 300;
-      g.font = font(500, 26, SANS);
-      sv.skills.forEach((skill) => {
-        const w = g.measureText(skill).width + 32;
-        g.strokeStyle = 'rgba(226, 220, 214, 0.35)';
-        g.lineWidth = 2;
-        g.strokeRect(x, y - 30, w, 42);
-        text(g, skill, x + 16, y + 1, { weight: 500, size: 26, width: w });
-        x += w + 12;
-      });
-      y += 52;
-    }
-
-    // 기억 대조 일치율
-    if (sv.memory !== '' && sv.memory != null) {
-      y += 10;
-      label(g, '기억 대조 일치율', 56, y);
+    // 정신 이상 수치(2026-11-27 사용자 결정) — 막대 눈금은 재검사(30)·격리 재검사(60) 경계
+    if (sv.mental !== '' && sv.mental != null) {
+      const n = Number(sv.mental);
+      label(g, '정신 이상 수치', 56, y);
       g.textAlign = 'right';
-      text(g, sv.memoryNote || '', WIDTH - 56, y, { weight: 600, size: 24, width: 300, color: Number(sv.memory) >= 90 ? INK.text2 : INK.redInk });
+      text(g, sv.mentalNote || '', WIDTH - 56, y, { weight: 600, size: 24, width: 300, color: n >= 30 ? INK.redInk : INK.text2 });
       g.textAlign = 'left';
-      text(g, `${sv.memory}%`, 56, y + 62, { family: MONO, weight: 500, size: 54, width: 260, color: Number(sv.memory) >= 70 ? INK.text : INK.redInk });
-      serviceBar(g, y + 84, Number(sv.memory) / 100, [0.7, 0.9], Number(sv.memory) < 70);
-      y += 122;
+      text(g, String(sv.mental), 56, y + 62, { family: MONO, weight: 500, size: 54, width: 260, color: n >= 60 ? INK.redInk : INK.text });
+      serviceBar(g, y + 84, n / 100, [0.3, 0.6], n >= 60);
+      y += 150;
     }
-
-    // 진입·귀환·목격
-    const counts = [['존 진입', sv.entries], ['귀환', sv.returns], ['리버스 목격', sv.sightings]];
-    if (counts.some(([, value]) => value !== '' && value != null)) {
-      y += 6;
-      const cell = Math.floor((WIDTH - 112) / 3);
-      counts.forEach(([name, value], index) => {
-        const x = 56 + index * cell;
-        g.strokeStyle = INK.line;
-        g.lineWidth = 2;
-        g.strokeRect(x, y - 30, cell - 10, 112);
-        spaced(g, '2px');
-        text(g, name, x + 18, y + 2, { family: COND, weight: 600, size: 20, color: INK.text3, width: cell - 40 });
-        spaced(g, '0px');
-        text(g, value === '' || value == null ? '—' : String(value), x + 18, y + 62, { family: MONO, weight: 500, size: 46, width: cell - 40, color: value === '' ? INK.text3 : INK.text });
-      });
-      y += 98;
-      if (sv.countNote) {
-        text(g, `진입과 귀환이 맞지 않는다 — ${sv.countNote}`, 56, y + 14, { weight: 600, size: 24, color: INK.redInk, width: WIDTH - 112 });
-        y += 34;
-      }
-      y += 16;
-    }
-
-    // 누적 노출 — 막대는 한도(30분)를 1/3 지점에 둔다
-    if (sv.exposure !== '' && sv.exposure != null) {
-      label(g, '누적 노출', 56, y);
-      g.textAlign = 'right';
-      text(g, sv.exposureOver ? '한 해 한도 30분 기준 초과 기록' : '한도 안', WIDTH - 56, y, { weight: 600, size: 24, width: 420, color: sv.exposureOver ? INK.redInk : INK.text2 });
-      g.textAlign = 'left';
-      text(g, `${sv.exposure}분`, 56, y + 56, { family: MONO, weight: 500, size: 44, width: 260, color: sv.exposureOver ? INK.redInk : INK.text });
-      serviceBar(g, y + 76, Number(sv.exposure) / 90, [1 / 3], sv.exposureOver);
-      y += 116;
-    }
-
-    // 대조 짝(2026-11-22) — 짝 이름과 짝이 쓴 대조문 한 줄
-    if (sv.pair) y = serviceRow(g, '대조 짝', sv.pairLine ? `${sv.pair} — "${sv.pairLine}"` : sv.pair, y, { size: 26, width: 480 });
-    // 잃은 것·남은 것 — 한 줄씩(길면 말줄임). 아래 검사 칸보다 먼저 그려 등록 인장과 겹치지 않게 한다
-    if (sv.lost) y = serviceRow(g, '잃은 것', sv.lost, y, { size: 28, width: 480, color: INK.text2 });
-    if (sv.kept) y = serviceRow(g, '남은 것', sv.kept, y, { size: 28, width: 480 });
-
-    // 체력 검정·정신 이상 수치·마지막 서명·시민 등급(2026-11-27) — 한 줄에 칸 수만큼 나눈다
-    const mental = sv.mental != null && sv.mental !== '' ? `${sv.mental} · ${Number(sv.mental) >= 60 ? '격리' : Number(sv.mental) >= 30 ? '재검사' : '통과'}` : '';
-    const tests = [['체력 검정', sv.physical], ['정신 이상 수치', mental], ['마지막 서명', sv.lastSign], ['시민 등급', sv.citizen]].filter(([, value]) => value);
-    if (tests.length) {
-      const cell = Math.floor((WIDTH - 112) / Math.max(2, tests.length));
-      tests.forEach(([name, value], index) => {
-        const x = 56 + index * cell;
-        spaced(g, '2px');
-        text(g, name, x, y, { family: COND, weight: 600, size: 20, color: INK.text3, width: cell - 20 });
-        spaced(g, '0px');
-        text(g, value, x, y + 40, { weight: 600, size: 30, width: Math.min(220, cell - 20), color: /불합격|부적합|격리|등급 외/.test(value) ? INK.redInk : INK.text });
-      });
-      y += 76;
-    }
+    if (sv.lastSign) y = serviceRow(g, '마지막 서명', sv.lastSign, y, { color: /거부/.test(sv.lastSign) ? INK.redInk : INK.text });
+    if (sv.citizen) y = serviceRow(g, '시민 등급', sv.citizen, y, { color: /등급 외/.test(sv.citizen) ? INK.redInk : INK.text });
 
     footer(g, card);
     return true;
@@ -468,273 +368,6 @@
 
   function serviceFilename(card) {
     return filename(card).replace('등록증', '복무기록');
-  }
-
-  /* ---------- 교전 보고서·분대 편성표 — 2026-11-21 사용자 추천안 승인 ----------
-     자캐 글에 붙이는 교류용 그림. 같은 판형(1080×1350), 같은 머리·바닥. 번호는 값에서 만든다. */
-  function sheetNo(prefix, text) {
-    return `${prefix}-${hash(text).toString(36).toUpperCase().padStart(7, '0').slice(-6)}`;
-  }
-
-  function drawReport(canvas, rep, assets = {}) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    const g = canvas.getContext('2d');
-    if (!g) return false;
-    g.textBaseline = 'alphabetic';
-    const head = { regNo: rep.regNo, issued: rep.issued, stamp: ['보고', '교전 기록'] };
-    background(g);
-    header(g, head, assets.emblem, { title: '교전 보고', code: 'AFTER-ACTION REPORT' });
-    let y = 262;
-    text(g, rep.op || '작전명 미기재', 56, y + 40, { weight: 600, size: 44, width: 640, color: rep.op ? INK.text : INK.text3 });
-    g.textAlign = 'right';
-    text(g, rep.date || '—', WIDTH - 56, y + 38, { family: MONO, weight: 500, size: 28, width: 320, color: INK.text2 });
-    g.textAlign = 'left';
-    y += 76;
-    const row = (name, value, color) => {
-      label(g, name, 56, y);
-      text(g, value || '—', 236, y + 2, { size: 28, width: WIDTH - 292, color: color || (value ? INK.text : INK.text3) });
-      y += 46;
-    };
-    row('장소', rep.place);
-    row('분대', rep.squad);
-    const counted = rep.out !== '' && rep.back !== '';
-    const mismatch = counted && rep.out !== rep.back;
-    row('인원', counted ? `출발 ${rep.out} / 귀환 ${rep.back}${mismatch ? ' — 계수 불일치' : ''}` : '', mismatch ? INK.redInk : null);
-    g.fillStyle = INK.line;
-    g.fillRect(56, y, WIDTH - 112, 2);
-    y += 46;
-
-    // 현장 시각 — 줄마다 시각·종류·내용
-    spaced(g, '3px');
-    text(g, 'FIELD TIMELINE / 현장 시각', 56, y, { family: COND, weight: 600, size: 20, color: INK.text3, width: 600 });
-    spaced(g, '0px');
-    y += 44;
-    (rep.lines || []).slice(0, 8).forEach((line) => {
-      if (y > HEIGHT - 400) return;
-      text(g, line.time || '--:--', 56, y, { family: MONO, weight: 500, size: 28, color: INK.redInk, width: 110 });
-      if (line.kind) {
-        g.font = font(600, 20, SANS);
-        const w = Math.min(150, g.measureText(line.kind).width + 20);
-        g.strokeStyle = 'rgba(226, 220, 214, 0.35)';
-        g.lineWidth = 2;
-        g.strokeRect(176, y - 26, w, 34);
-        text(g, line.kind, 186, y - 2, { weight: 600, size: 20, color: INK.text2, width: w - 16 });
-      }
-      y = text(g, line.text || '', 344, y, { size: 26, width: WIDTH - 400, max: 2, lineHeight: 34 }) + 14;
-    });
-    y = Math.max(y, HEIGHT - 390);
-    g.fillStyle = INK.line;
-    g.fillRect(56, y, WIDTH - 112, 2);
-    y += 44;
-    row('탄약', rep.ammo);
-    row('피해', rep.damage, rep.damage ? INK.redInk : null);
-    label(g, '남은 것', 56, y);
-    text(g, rep.result || '—', 236, y + 2, { size: 28, width: 480, max: 2, lineHeight: 36, color: rep.result ? INK.text : INK.text3 });
-    y += 84;
-    if (rep.grade) {
-      label(g, '기록 등급', 56, y);
-      text(g, rep.grade, 236, y + 2, { weight: 600, size: 26, width: 460, color: INK.text2 });
-    }
-    footer(g, head);
-    return true;
-  }
-
-  function drawSquad(canvas, sq, assets = {}) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    const g = canvas.getContext('2d');
-    if (!g) return false;
-    g.textBaseline = 'alphabetic';
-    const head = { regNo: sq.regNo, issued: sq.issued, stamp: ['편성', '현장조'] };
-    background(g);
-    header(g, head, assets.emblem, { title: '분대 편성표', code: 'SQUAD ROSTER' });
-    let y = 262;
-    text(g, sq.name || '분대 호출부호 미기재', 56, y + 44, { family: MONO, weight: 500, size: 46, width: 600, color: sq.name ? INK.redInk : INK.text3 });
-    g.textAlign = 'right';
-    text(g, sq.line || '—', WIDTH - 56, y + 30, { size: 26, width: 380, color: INK.text2 });
-    text(g, sq.zone || '', WIDTH - 56, y + 64, { size: 24, width: 380, color: INK.text3 });
-    g.textAlign = 'left';
-    y += 110;
-    const seats = (sq.seats || []).filter((seat, index) => index < 5 || seat.callsign || seat.name);
-    const colW = Math.floor((WIDTH - 112 - 16) / 2);
-    const cellH = 196;
-    seats.forEach((seat, index) => {
-      const x = 56 + (index % 2) * (colW + 16);
-      const top = y + Math.floor(index / 2) * (cellH + 14);
-      g.strokeStyle = seat.extra ? 'rgba(224, 112, 111, 0.55)' : INK.line;
-      g.lineWidth = 2;
-      g.setLineDash(seat.extra ? [8, 6] : []);
-      g.strokeRect(x, top, colW, cellH);
-      g.setLineDash([]);
-      spaced(g, '3px');
-      text(g, seat.seat, x + 22, top + 38, { family: COND, weight: 600, size: 22, color: seat.extra ? INK.redInk : INK.text3, width: colW - 44 });
-      spaced(g, '0px');
-      text(g, seat.callsign || '—', x + 22, top + 84, { family: MONO, weight: 500, size: 30, color: seat.callsign ? INK.redInk : INK.text3, width: colW - 44 });
-      text(g, seat.name || '비어 있음', x + 22, top + 130, { weight: 600, size: 34, color: seat.name ? INK.text : INK.text3, width: colW - 44 });
-      if (seat.note) text(g, seat.note, x + 22, top + 170, { size: 22, color: INK.text2, width: colW - 44 });
-    });
-    const rows = Math.ceil(seats.length / 2);
-    y += rows * (cellH + 14) + 30;
-    const filled = seats.filter((seat) => !seat.extra && (seat.callsign || seat.name)).length;
-    const extra = seats.some((seat) => seat.extra && (seat.callsign || seat.name));
-    text(g, `계수 — ${['영', '하나', '둘', '셋', '넷', '다섯'][filled] || filled}${extra ? (filled === 1 ? '와 하나' : '과 하나') : ''}. 들어갈 때, 나올 때, 인계할 때 따로 센다.`, 56, y, { size: 24, color: INK.text2, width: WIDTH - 112 });
-    footer(g, head);
-    return true;
-  }
-
-  // 검열 편지 — 종이 한 장. 지운 낱말은 검은 막대, 검열 도장. 보류면 붉은 줄.
-  // 마지막 편지(2026-11-22 사용자 추천안 승인) — 검열 막대 없이 봉인 도장과 봉랍 하나. 이름표가 돌아오면 연다.
-  function drawLetter(canvas, letter, assets = {}) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    const g = canvas.getContext('2d');
-    if (!g) return false;
-    g.textBaseline = 'alphabetic';
-    const last = letter.kind === 'last';
-    const stamp = last ? ['봉인', '마지막 편지'] : letter.held ? ['보류', '우편 검열'] : ['통과', '우편 검열'];
-    const head = { regNo: letter.regNo, issued: letter.issued, stamp };
-    background(g);
-    header(g, head, assets.emblem, last ? { title: '마지막 편지', code: 'SEALED LAST LETTER' } : { title: '검열 편지', code: 'S.I.D CENSORED MAIL' });
-    // 종이
-    const px = 56;
-    const py = 236;
-    const pw = WIDTH - 112;
-    const ph = HEIGHT - 236 - 210;
-    g.fillStyle = '#d8d0c4';
-    g.fillRect(px, py, pw, ph);
-    g.fillStyle = 'rgba(40, 24, 24, 0.06)';
-    for (let i = 0; i < 40; i += 1) g.fillRect(px, py + 34 + i * 40, pw, 1);
-    const ink = '#2a2222';
-    const inkSoft = '#5a4f4a';
-    let y = py + 70;
-    text(g, `받는 사람  ${letter.to || '—'}`, px + 40, y, { weight: 600, size: 30, color: ink, width: pw - 80 });
-    y += 48;
-    // 보낸 곳 — 토막마다 그린다
-    const drawTokens = (lines, startY, size, lineH, maxLines, x0 = px + 40) => {
-      let yy = startY;
-      let used = 0;
-      g.font = font(400, size, SANS);
-      for (const line of lines) {
-        let x = x0;
-        if (used >= maxLines) break;
-        for (const token of line) {
-          const w = g.measureText(token.text).width;
-          if (x + w > px + pw - 40 && token.text.trim()) {
-            x = x0;
-            yy += lineH;
-            used += 1;
-            if (used >= maxLines) break;
-          }
-          if (token.cut) {
-            g.fillStyle = '#0c0909';
-            g.fillRect(x - 2, yy - size + 4, w + 4, size + 4);
-          } else if (token.text.trim()) {
-            g.fillStyle = ink;
-            g.fillText(token.text, x, yy);
-          }
-          x += w;
-        }
-        yy += lineH;
-        used += 1;
-      }
-      return yy;
-    };
-    g.fillStyle = inkSoft;
-    text(g, last ? '쓴 곳' : '보낸 곳', px + 40, y, { size: 24, color: inkSoft, width: 200 });
-    g.font = font(400, 26, SANS);
-    y = drawTokens(letter.originLines?.length ? letter.originLines : [[{ text: '—', cut: false }]], y, 26, 36, 1, px + 150) - 36 + 4;
-    y += 56;
-    // 마지막 편지는 아래에 봉인 문구와 봉랍 자리를 남긴다
-    const bodyBottom = py + ph - (last ? 190 : 140);
-    y = drawTokens(letter.lines || [], y, 30, 44, Math.floor((bodyBottom - y) / 44));
-    if (last) {
-      text(g, '이름표가 돌아오면 연다. 살아 돌아오면 본인이 찾아가 태운다.', px + 40, py + ph - 122, { size: 22, color: '#8a2f36', width: pw - 240 });
-      // 봉랍 — 본문 아래, 바닥 등록 인장(오른쪽 아래 원)과 겹치지 않는 자리
-      const cx = px + pw - 94;
-      const cy = py + ph - 136;
-      g.fillStyle = 'rgba(118, 26, 34, 0.94)';
-      g.beginPath();
-      g.arc(cx, cy, 44, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = 'rgba(232, 221, 212, 0.4)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(cx, cy, 33, 0, Math.PI * 2);
-      g.stroke();
-      g.textAlign = 'center';
-      text(g, '봉', cx, cy + 12, { weight: 700, size: 34, color: '#e8ddd4', width: 56 });
-      g.textAlign = 'left';
-    }
-    text(g, `보내는 사람  ${letter.from || '—'}`, px + 40, py + ph - 56, { weight: 600, size: 30, color: ink, width: pw - (last ? 220 : 80) });
-    if (!last && letter.held) {
-      g.strokeStyle = 'rgba(179, 60, 69, 0.85)';
-      g.lineWidth = 6;
-      g.beginPath();
-      g.moveTo(px + 20, py + 20);
-      g.lineTo(px + pw - 20, py + ph - 20);
-      g.stroke();
-    }
-    footer(g, head);
-    return true;
-  }
-
-  // 종이 문서(계약서·면담 기록, 2026-11-22) — 항목 칸, 본문 줄, 메모, 서명란
-  function drawDoc(canvas, doc, assets = {}) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    const g = canvas.getContext('2d');
-    if (!g) return false;
-    g.textBaseline = 'alphabetic';
-    const head = { regNo: doc.regNo, issued: doc.issued, stamp: doc.stamp };
-    background(g);
-    header(g, head, assets.emblem, { title: doc.title, code: doc.code });
-    const px = 56;
-    const py = 236;
-    const pw = WIDTH - 112;
-    const ph = HEIGHT - 236 - 210;
-    const bottom = py + ph;
-    g.fillStyle = '#d8d0c4';
-    g.fillRect(px, py, pw, ph);
-    const ink = '#2a2222';
-    const soft = '#6a5e58';
-    let y = py + 56;
-    (doc.fields || []).forEach(([k, v]) => {
-      text(g, k, px + 40, y, { weight: 600, size: 22, color: soft, width: 180 });
-      text(g, v || '—', px + 220, y, { size: 26, color: v ? ink : soft, width: pw - 260 });
-      y += 40;
-    });
-    g.fillStyle = 'rgba(42, 34, 34, 0.25)';
-    g.fillRect(px + 40, y - 14, pw - 80, 2);
-    y += 30;
-    const stop = bottom - 120 - (doc.notes ? doc.notes.length * 40 : 0) - (doc.closing ? 40 : 0);
-    for (const line of doc.lines || []) {
-      if (y > stop) break;
-      const isQ = line.startsWith('문.');
-      y = text(g, line, px + 40, y, { weight: isQ ? 600 : 400, size: 24, color: isQ ? soft : ink, width: pw - 80, max: 3, lineHeight: 32 }) + (isQ ? 2 : 10);
-    }
-    if (doc.closing) { text(g, doc.closing, px + 40, Math.min(y + 10, stop + 30), { weight: 600, size: 24, color: ink, width: pw - 80 }); }
-    let ny = bottom - 110 - (doc.notes ? doc.notes.length * 40 : 0);
-    (doc.notes || []).forEach(([k, v]) => {
-      text(g, k, px + 40, ny, { weight: 600, size: 22, color: soft, width: 120 });
-      text(g, v || '—', px + 160, ny, { size: 24, color: v ? ink : soft, width: pw - 200 });
-      ny += 40;
-    });
-    const sigs = doc.signatures || [];
-    const sw = Math.floor((pw - 80) / Math.max(1, sigs.length));
-    sigs.forEach(([k, v], i) => {
-      const x = px + 40 + i * sw;
-      g.fillStyle = 'rgba(42, 34, 34, 0.5)';
-      g.fillRect(x, bottom - 44, sw - 40, 2);
-      text(g, `${k}  ${v || ''}`, x, bottom - 56, { size: 24, color: ink, width: sw - 40 });
-    });
-    footer(g, head);
-    return true;
-  }
-
-  function sheetFilename(kind, name) {
-    const base = String(name || '무명').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, '-').slice(0, 40) || '무명';
-    return `project-curse-${kind}-${base}.png`;
   }
 
   // 기록 카드(2026-11-21 사용자 결정) — 상황판 '오늘의 기록 한 장'을 같은 판형(1080×1350)으로 그린다. 교류용 사본 줄을 넣는다.
@@ -850,5 +483,5 @@
     return `project-curse-등록증-${base}.png`;
   }
 
-  root.PCRegisterCard = Object.freeze({ WIDTH, HEIGHT, regNo, dtg, draw, drawService, serviceFilename, drawReport, drawSquad, drawLetter, drawDoc, sheetNo, sheetFilename, drawRecord, recordFilename, save, loadPhoto, fontsReady, emblem, filename });
+  root.PCRegisterCard = Object.freeze({ WIDTH, HEIGHT, regNo, dtg, draw, drawService, serviceFilename, drawRecord, recordFilename, save, loadPhoto, fontsReady, emblem, filename });
 })(window);

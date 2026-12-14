@@ -213,24 +213,21 @@ function verify(){
   const unlitPilgrimage=pilgrimageData?.scenarios?.['unlit-fortress'];
   const deadzoneReturn=pilgrimageData?.scenarios?.['deadzone-return'];
   const deadzoneRecovery=pilgrimageData?.scenarios?.['deadzone-recovery'];
-  const interlinePatrol=pilgrimageData?.scenarios?.['interline-night-patrol'];
-  const redMoatNegotiation=pilgrimageData?.scenarios?.['red-moat-negotiation'];
-  const emptySeatScreening=pilgrimageData?.scenarios?.['empty-seat-returner-screening'];
   const reactiveStages=Object.values(pilgrimageData?.scenarios||{}).flatMap(scenario=>scenario.stages||[]).filter(stage=>stage.variants?.length);
   add('pilgrimage-six-stage-scenario',unlitPilgrimage?.stages?.length===6&&Object.keys(unlitPilgrimage?.endings||{}).sort().join('|')==='breach|retreat|sanctuary'&&unlitPilgrimage.stages.every(stage=>stage.rule&&stage.choices?.length>=2));
   add('deadzone-six-stage-return-screening',deadzoneReturn?.stages?.length===6&&Object.keys(deadzoneReturn?.endings||{}).sort().join('|')==='approved|fifth|reverse|sealed'&&deadzoneReturn.stages.every(stage=>stage.rule&&stage.choices?.length>=2));
   add('deadzone-four-screening-metrics',deadzoneReturn?.metrics?.map(metric=>metric.key).join('|')==='identity|exposure|coherence|trust'&&deadzoneReturn.stages.every(stage=>stage.choices.every(choice=>deadzoneReturn.metrics.some(metric=>Object.hasOwn(choice.deltas||{},metric.key)))));
   add('deadzone-six-stage-outbound-recovery',deadzoneRecovery?.stages?.length===6&&Object.keys(deadzoneRecovery?.endings||{}).sort().join('|')==='buried|recovered|relay'&&deadzoneRecovery?.unlock?.id==='DZ-VR-04'&&deadzoneRecovery.stages.every(stage=>stage.rule&&stage.choices?.length>=2));
   add('deadzone-recovery-four-metrics',deadzoneRecovery?.metrics?.map(metric=>metric.key).join('|')==='team|tether|depth|echo'&&deadzoneRecovery.stages.every(stage=>stage.choices.every(choice=>deadzoneRecovery.metrics.some(metric=>Object.hasOwn(choice.deltas||{},metric.key)))));
-  const newPilgrimages=[['interline-night-patrol','all-returned|extra-count|held-in-band',interlinePatrol],['red-moat-negotiation','channel-opened|name-called|refused',redMoatNegotiation],['empty-seat-returner-screening','accepted|fourth-name|waitlist',emptySeatScreening]];
-  add('three-new-field-scenarios-six-stage-structure',Object.keys(pilgrimageData?.scenarios||{}).length===6&&newPilgrimages.every(([id,endings,scenario])=>scenario?.id===id&&scenario.stages?.length===6&&Object.keys(scenario.endings||{}).sort().join('|')===endings&&scenario.stages.every(stage=>stage.rule&&stage.choices?.length>=2)&&scenario.fixedFacts?.length===3&&scenario.decisionStandard&&scenario.canonBoundary?.includes('\uC911\uC559')));
+  // 2026-12-15 설정 리메이크(사용자 결정): 추천으로 들어온 시나리오 셋(선간 지대 야간 순찰·붉은 해자 협상·빈 의자 귀환자 심사)을 뺐다. 남는 셋만 확인한다.
+  add('remake-three-field-scenarios-only',Object.keys(pilgrimageData?.scenarios||{}).sort().join('|')==='deadzone-recovery|deadzone-return|unlit-fortress',Object.keys(pilgrimageData?.scenarios||{}).join(','));
   // D 혼합: pilgrimage-persistent-state의 데이터/매체 조건.
   add('pilgrimage-persistent-state:data',structureData?.owners?.pilgrimageState==='assets/js/core/pilgrimage-state.js');
   // D 혼합: pilgrimage-reactive-cross-stage-variants의 데이터/매체 조건.
   add('pilgrimage-reactive-cross-stage-variants:data',pilgrimageData?.version==='2.2.0'&&reactiveStages.length>=10&&[unlitPilgrimage,deadzoneReturn,deadzoneRecovery].every(scenario=>scenario.stages.some(stage=>stage.variants?.length)),reactiveStages.length);
   add('pilgrimage-reactive-ending-variants',deadzoneRecovery?.endings?.recovered?.variants?.length>=1&&deadzoneRecovery?.endings?.relay?.variants?.length>=1&&JSON.stringify(deadzoneRecovery.endings).includes('처음부터 있던 중계자'));
-  add('pilgrimage-six-record-boundaries',[unlitPilgrimage,deadzoneReturn,deadzoneRecovery,interlinePatrol,redMoatNegotiation,emptySeatScreening].every(scenario=>scenario.fixedFacts?.length===3&&scenario.decisionStandard&&scenario.canonBoundary?.includes('\uC911\uC559')));
-  add('verdict-nineteen-outcome-records',verdictData?.records?.length===19&&new Set(verdictData.records.map(record=>`${record.scenarioId}:${record.endingId}`)).size===19&&verdictData.records.filter(record=>record.scenarioId==='unlit-fortress').length===3&&verdictData.records.filter(record=>record.scenarioId==='deadzone-return').length===4&&verdictData.records.filter(record=>record.scenarioId==='deadzone-recovery').length===3&&newPilgrimages.every(([id])=>verdictData.records.filter(record=>record.scenarioId===id).length===3));
+  add('pilgrimage-six-record-boundaries',[unlitPilgrimage,deadzoneReturn,deadzoneRecovery].every(scenario=>scenario.fixedFacts?.length===3&&scenario.decisionStandard&&scenario.canonBoundary?.includes('\uC911\uC559')));
+  add('verdict-ten-outcome-records',verdictData?.records?.length===10&&new Set(verdictData.records.map(record=>`${record.scenarioId}:${record.endingId}`)).size===10&&verdictData.records.filter(record=>record.scenarioId==='unlit-fortress').length===3&&verdictData.records.filter(record=>record.scenarioId==='deadzone-return').length===4&&verdictData.records.filter(record=>record.scenarioId==='deadzone-recovery').length===3);
   // D 혼합: verdict-gated-recovery-chain의 데이터/매체 조건.
   add('verdict-gated-recovery-chain:data',verdictData?.records?.find(record=>record.id==='DZ-VR-04')?.unlockScenario==='deadzone-recovery');
   // D 혼합: verdict-persistent-snapshots의 데이터/매체 조건.
@@ -265,14 +262,8 @@ function verify(){
   add('deadzone-recovery-operation-map:data',context.window.ProjectCurseMapRoom?.operations?.some(operation=>operation.id==='op-deadzone-recovery'&&operation.steps?.length===6&&operation.unlockVerdict==='DZ-VR-04'));
   const drilldowns=context.window.ProjectCurseRegionalDrilldown?.districts||[];
   add('regional-drilldown-owned',structureData?.owners?.regionalDrilldownData==='assets/js/data/regional-drilldown-data.js'&&drilldowns.length===8&&context.window.ProjectCurseMapRoom?.drilldowns===drilldowns,drilldowns.length);
-  const zoneGradeCodes=new Set(context.window.ProjectCurseWorldHistoryData?.worldFramework?.zoneGrading?.grades?.map(grade=>grade.code)||[]);
-  const expectedZoneGrades={'eastasia-northern-front':'CORDON','europe-north-sea-blockade':'SEALED','gbf-western-marches':'UNMEASURED','gbf-coastal-belt':null,'gbf-inner-refuges':'UNMEASURED','deadzone-return-corridor':'QUARANTINE','deadzone-kingdom-graves':'SILENT','deadzone-silent-interior':'SILENT'};
-  add('regional-zone-grade-codes',drilldowns.length===Object.keys(expectedZoneGrades).length&&drilldowns.every(detail=>Object.hasOwn(expectedZoneGrades,detail.id)&&(expectedZoneGrades[detail.id]===null?detail.zoneGradeCode===null&&detail.zoneGradeStatus==='not-applicable'&&typeof detail.zoneGradeReason==='string'&&detail.zoneGradeReason.length>0:detail.zoneGradeCode===expectedZoneGrades[detail.id]&&zoneGradeCodes.has(detail.zoneGradeCode)&&detail.zoneGradeStatus==null&&detail.zoneGradeReason==null)),drilldowns.map(detail=>`${detail.id}:${detail.zoneGradeCode??detail.zoneGradeStatus}`).join('|'));
-  const southernMobilization=drilldowns.find(detail=>detail.id==='gbf-coastal-belt');
-  add('regional-southern-line-has-no-land-grade',southernMobilization?.zoneGradeCode===null&&southernMobilization?.zoneGradeStatus==='not-applicable'&&southernMobilization?.zoneGradeReason?.includes('동원·통신망')&&southernMobilization.zoneGradeReason.includes('땅의 판정'));
-  const northernInterline=drilldowns.find(detail=>detail.id==='eastasia-northern-front')?.interline;
-  const interlineDefinition=context.window.ProjectCurseWorldHistoryData?.worldFramework?.zoneGrading?.layers?.find(layer=>layer.name===northernInterline?.layerName);
-  add('regional-northern-interline-layer',Boolean(northernInterline&&interlineDefinition?.event&&interlineDefinition.text.includes('작은 의식대')&&interlineDefinition.text.includes('복제 신호')&&northernInterline.boundaryIds?.join('|')==='north-third-line|north-sixth-line'&&northernInterline.siteIds?.join('|')==='north-false-rescue-origin|north-reclaimed-sites|north-beast-corridor'&&[...northernInterline.boundaryIds,...northernInterline.siteIds].every(id=>drilldowns.find(detail=>detail.id==='eastasia-northern-front')?.sites?.some(site=>site.id===id))&&northernInterline.shape?.band&&northernInterline.shape.edges?.length===2&&northernInterline.shape.label));
+  // 2026-12-15 설정 리메이크(사용자 결정): 구역 판정 여섯 단계·존의 층·선간 지대를 뺐다. 상세 지도 여덟 곳 어디에도 판정 필드가 남지 않는다.
+  add('remake-regional-no-zone-grades',drilldowns.length===8&&drilldowns.every(detail=>!['zoneGradeCode','zoneGradeStatus','zoneGradeReason','interline'].some(key=>Object.hasOwn(detail,key))));
   const recoveredBriefings=drilldowns.filter(detail=>detail.visual&&detail.signalBrief);
   add('regional-recovered-briefing-network',recoveredBriefings.length===8&&new Set(recoveredBriefings.map(detail=>detail.visual.src)).size===8&&recoveredBriefings.every(detail=>existsSync(path(detail.visual.src))&&!detail.visual.src.includes('candidate')&&detail.visual.siteIds?.every(id=>detail.sites.some(site=>site.id===id))&&detail.signalBrief.siteIds?.every(id=>detail.sites.some(site=>site.id===id))&&detail.signalBrief.lanes?.length===2&&detail.signalBrief.checks?.length===3&&detail.signalBrief.log?.length===3),recoveredBriefings.map(detail=>detail.id).join('|'));
   add('regional-drilldown-coverage',drilldowns.filter(detail=>detail.region==='eastasia').length===1&&drilldowns.filter(detail=>detail.region==='europe').length===1&&drilldowns.filter(detail=>detail.region==='southamerica').length===3&&drilldowns.filter(detail=>detail.region==='northamerica').length===3&&drilldowns.reduce((total,detail)=>total+detail.sites.length,0)>=56);
@@ -298,7 +289,8 @@ function verify(){
   add('history-map-rendered-marker-gate:data',context.window.ProjectCurseIncidentNetwork?.incidents?.['evt-amarion-foundation']?.coordinates?.length===2&&!context.window.ProjectCurseMapRoom?.markers?.some(marker=>marker.incident==='evt-amarion-foundation'));
   // D 혼합: signal-index-owner의 데이터/매체 조건.
   add('signal-index-owner:data',structureData?.owners?.mapSignalIndex==='assets/js/data/map-signal-index-data.js');
-  add('signal-index-thirty-two-contacts',mapSignalIndex?.items?.length===32&&mapSignalIndex.items.filter(item=>item.category==='event').length===8&&mapSignalIndex.items.filter(item=>item.category==='site').length===5&&mapSignalIndex.items.filter(item=>item.category==='operation').length===8&&mapSignalIndex.items.filter(item=>item.category==='synchrony').length===10&&mapSignalIndex.items.filter(item=>item.category==='withheld').length===1,mapSignalIndex?.items?.length);
+  // 2026-12-15 설정 리메이크(사용자 결정): 작전 셋(선간 지대 야간 순찰·붉은 해자 협상·빈 의자 귀환자 심사)을 빼서 32→29, 작전 8→5.
+  add('signal-index-twenty-nine-contacts',mapSignalIndex?.items?.length===29&&mapSignalIndex.items.filter(item=>item.category==='event').length===8&&mapSignalIndex.items.filter(item=>item.category==='site').length===5&&mapSignalIndex.items.filter(item=>item.category==='operation').length===5&&mapSignalIndex.items.filter(item=>item.category==='synchrony').length===10&&mapSignalIndex.items.filter(item=>item.category==='withheld').length===1,mapSignalIndex?.items?.length);
   // D 혼합: signal-index-canon-boundary의 데이터/매체 조건.
   add('signal-index-canon-boundary:data',mapSignalIndex?.items?.filter(item=>item.mapStatus==='withheld').map(item=>item.target.id).join('|')==='evt-amarion-foundation'&&mapSignalIndex.items.filter(item=>item.category==='synchrony').every(item=>item.mapStatus==='independent'&&item.unresolved)&&mapSignalIndexSource.includes("status:'MAP POSITION WITHHELD'"));
   // cinematic-registry-four-records: 실행 모듈 검사라 verify-app.d/archive.mjs의 four-independent-cinematics가 등록 순서까지 이어받았다.
@@ -582,7 +574,8 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-11-21: 가상 국가 세 기록을 더해 46건에서 49건, 실제 나라 아포칼립스 네 기록을 더해 53건이 됐다(사용자 추천안 승인).
   // 2026-11-21: 도래자 첫 계약 기록(2016 대흑림 길손 계약)을 더해 59건이 됐다(사용자 추천안 승인).
   // 2026-11-28: 첫 동시기·공백기(1993)를 더해 61건(사용자 추천안 승인).
-  add('history-base-fifty-nine-evidence-records',Object.keys(worldHistoryData?.records||{}).length===62&&Object.values(worldHistoryData.records).every(record=>worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
+  // 2026-12-15 설정 리메이크(사용자 결정): 추천 기록 열과 1995년 도쿄 지하철 기록(실제 참사)을 빼고, 무너진 나라 셋을 한 기록으로 합쳐 62→51.
+  add('history-base-fifty-one-evidence-records',Object.keys(worldHistoryData?.records||{}).length===51&&Object.values(worldHistoryData.records).every(record=>worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
   // D 혼합: history-deep-world-framework의 데이터/매체 조건.
   add('history-deep-world-framework:data',worldHistoryData?.deepHistoryRecords?.length===8&&worldHistoryData?.worldFramework?.ontology?.length===4&&worldHistoryData.worldFramework.abilitySources?.length===7&&worldHistoryData.worldFramework.civilianSystems?.length===5);
   // 2026-09-25 사용자 설정: 리버스 지점의 피탈자. 네 구분에 끼워 넣지 않고, 분류 근거·교범 교전 규칙·해제 조건·의식과 생사를 함께 둔다.
@@ -595,49 +588,46 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-11-21: 우시노다교가 무너뜨린 가상 국가 세 기록을 더해 51건에서 54건이 됐다(사용자 추천안 승인).
   // 2026-11-21: 실제 나라 아포칼립스 네 기록을 더해 58건이 됐다.
   // 2026-11-21: 2031 서일본 해안 대지진, 2033 레드존 징집 증언을 더해 60건이 됐다.
-  add('history-sixty-four-total-records',Object.keys(worldHistoryData?.records||{}).length+japanTechRecords.length===67);
+  add('history-fifty-six-total-records',Object.keys(worldHistoryData?.records||{}).length+japanTechRecords.length===56);
   add('history-japan-technology-record-depth',japanTechRecords.every(record=>record.id&&record.date&&record.title&&record.summary&&record.author&&record.recipient&&record.purpose&&record.basis&&record.sourceState&&record.fragments?.length>=3&&worldHistoryData.evidenceLevels[record.evidence]&&worldHistoryData.eras.some(era=>era.id===record.era)));
   add('history-japan-technology-chronology',japanTechIds===expectedJapanTechIds,japanTechIds);
   add('history-japan-public-boundaries',japanTechnology?.publicAnchors?.length===4&&japanTechnology.publicAnchors.map(anchor=>anchor.id).join('|')==='fgcs|optical-network|tron|bubble'&&japanTechnology.publicAnchors.every(anchor=>anchor.fact&&anchor.boundary&&anchor.source&&anchor.url.startsWith('https://')));
   add('history-japan-downstream-lineage',japanTechnology?.technologies?.some(item=>item.record==='2003-02-05-city-barrier'&&item.state==='derived')&&japanTechnology.technologies.some(item=>item.record==='2026-08-20-northern-reversal'&&item.state==='derived')&&worldHistoryProse?.records?.['2003-02-05-city-barrier']?.fragments?.some(fragment=>fragment.text.includes('제6계측계획'))&&worldHistoryProse?.records?.['2026-08-20-northern-reversal']?.fragments?.some(fragment=>fragment.text.includes('JID-87')));
   add('history-japan-separation-policy',japanTechRecords[0]?.fragments?.some(fragment=>fragment.text.includes('하위조직으로 활동하지 않으며'))&&japanTechnology?.publicAnchors?.find(anchor=>anchor.id==='bubble')?.boundary?.includes('버블의 발생이나 붕괴를')&&japanTechRecords.every(record=>!record.summary.includes('F.H.C')));
-  add('history-post-2006-chronicle',worldHistoryData?.post2006Records?.length===34&&worldHistoryData.post2006Records.every(record=>record.id&&record.date&&record.title&&record.summary&&record.paragraphs?.length>=3)&&worldHistoryData.records['2030-01-17-broken-crown']?.title==='부서진 왕관 개시');
+  // 2026-12-15 설정 리메이크(사용자 결정): 2007년 이후 기록 34→24.
+  add('history-post-2006-chronicle',worldHistoryData?.post2006Records?.length===24&&worldHistoryData.post2006Records.every(record=>record.id&&record.date&&record.title&&record.summary&&record.paragraphs?.length>=3)&&worldHistoryData.records['2030-01-17-broken-crown']?.title==='부서진 왕관 개시');
   const aftermathRecords=worldHistoryData?.post2006Records?.filter(record=>record.era==='aftermath')||[];
   // 2026-11-21: 도쿄 서부 시간 분열(2035)을 더해 후기 공통 기록이 6건에서 7건이 됐다(사용자 추천안 승인).
-  add('history-post-2030-common-chronicle',aftermathRecords.length===12&&aftermathRecords.map(record=>record.id).join('|')==='2031-02-03-branch-seal|2031-06-21-west-japan-quake|2032-08-14-three-bells-compact|2033-09-08-redzone-conscription|2034-04-22-inland-beacon-31|2035-11-19-tokyo-west-time-split|2036-12-12-central-callsign-loss|2034-10-06-free-port-anchor|2037-01-29-second-bunker|2038-06-29-sixth-northern-line|2041-08-19-harbor-delay-zone|2042-10-31-three-night-silence');
+  // 2026-12-15 설정 리메이크(사용자 결정): 도쿄 서부 시간 분열·자유항 닻·둘째 벙커·항구 지연 구역을 빼서 12→8.
+  add('history-post-2030-common-chronicle',aftermathRecords.length===8&&aftermathRecords.map(record=>record.id).join('|')==='2031-02-03-branch-seal|2031-06-21-west-japan-quake|2032-08-14-three-bells-compact|2033-09-08-redzone-conscription|2034-04-22-inland-beacon-31|2036-12-12-central-callsign-loss|2038-06-29-sixth-northern-line|2042-10-31-three-night-silence');
   add('history-post-2030-canon-boundary',worldHistoryData?.records?.['2031-02-03-branch-seal']?.summary?.includes('서로 양립할 수 없는 네 작전 결과철')&&worldHistoryData?.records?.['2036-12-12-central-callsign-loss']?.paragraphs?.some(text=>text.includes('중앙조직의 소멸을 선언하지 않았다'))&&worldHistoryData?.records?.['2042-10-31-three-night-silence']?.paragraphs?.some(text=>text.includes('두 지역이 연결됐다는 결론을 보류했다')));
   // D 혼합: history-direct-crosslinks의 데이터/매체 조건.
   add('history-direct-crosslinks:data',aftermathRecords.every(record=>Array.isArray(record.factions)&&Array.isArray(record.records)));
   add('history-incident-date-links',incidentData?.incidents?.['evt-northern-front']?.history==='2026-08-20-northern-reversal'&&incidentData?.incidents?.['evt-deadzone-return']?.history==='2029-04-12-checkpoint-07'&&incidentData?.incidents?.['evt-southern-mobilization']?.history==='2030-01-17-broken-crown');
   // 2026-11-21: 결정 대기에 '나라를 무너뜨린 이유'와 '공석 구역의 원래 이름'을 더해 6건에서 8건이 됐다.
   // 구역 판정 여섯 갈래·존의 일곱 층·이름 세 층, 혈술 네 갈래와 교범 절, 가상 국가 세 기록(사용자 추천안 승인).
-  const zoneGrading=worldHistoryData?.worldFramework?.zoneGrading;
-  add('history-zone-grading:data',zoneGrading?.grades?.map(grade=>grade.name).join('|')==='감시 구역|차단 구역|봉쇄 구역|격리 구역|무응답 구역|측량 불능 구역'&&zoneGrading.grades.every(grade=>grade.code&&grade.text&&grade.example)&&zoneGrading.layers?.length===7&&zoneGrading.layers.some(layer=>layer.name==='선간 지대'&&layer.event)&&zoneGrading.naming?.length===3&&zoneGrading.zones?.length===5&&zoneGrading.zones.every(zone=>zone.official&&zone.local&&zone.spoken)&&zoneGrading.caution?.includes('대흑림을 무응답 구역에 넣지 않는다'));
+  // 2026-12-15 설정 리메이크(사용자 결정): 데드존·레드존 이름은 두고 구역 판정 여섯 단계 표와 존의 층은 뺐다.
+  add('remake-no-zone-grading:data',!['zoneGrading','zoneLife','fieldCulture','cities','worldDecline','interstateAffairs','anchorCall','reverseMind','battles','zoneDefense','redzoneDefense','refAliases'].some(key=>Object.hasOwn(worldHistoryData?.worldFramework||{},key)));
   const bloodArts=worldHistoryData?.worldFramework?.bloodArts;
-  add('history-blood-arts:data',bloodArts?.branches?.map(branch=>branch.name).join('|')==='자혈|타혈|잔혈|혈약'&&bloodArts.branches.every(branch=>branch.source&&branch.arts&&branch.cost&&branch.sign&&branch.counter)&&bloodArts.caution?.includes('확인되지 않은 소문')&&Boolean(context.window.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections?.some(s=>s.title===bloodArts.manualSection&&s.table?.rows?.length===4&&s.record?.limit)));
+  // 2026-12-15 설정 리메이크(사용자 결정): 혈술을 보호 기록 Cults_871104의 '피의 길' 네 기법으로 다시 짰다. 교범의 혈술 절은 뺐다.
+  add('history-blood-arts:data',bloodArts?.branches?.map(branch=>branch.code).join('|')==='ROUTE|BLADE|POOL|STORE'&&bloodArts.branches.every(branch=>branch.name&&branch.source&&branch.arts&&branch.cost)&&bloodArts.label?.includes('피의 길')&&bloodArts.status?.includes('1987')&&Boolean(bloodArts.caution)&&!Object.hasOwn(bloodArts,'manualSection')&&!(context.window.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections||[]).some(s=>s.title==='혈술 대응'));
   // 실제 나라 아포칼립스(2007년 이후 가상 사건만, 2026-11-21 사용자 결정)와 국가 간 정세 일곱 상황.
-  const realCountryScenarios=['2009-08-30-exile-governments','2027-10-12-dmz-interline','2029-09-14-new-town-possession','2035-11-19-tokyo-west-time-split'];
-  add('history-real-country-scenarios:data',realCountryScenarios.every(id=>Number(id.slice(0,4))>=2007&&worldHistoryData?.records?.[id]?.paragraphs?.length>=3&&worldHistoryProse?.records?.[id]?.fragments?.length>=3&&worldHistoryProse.records[id].author&&worldHistoryProse.records[id].recipient&&worldHistoryProse?.recordLimits?.[id])&&read('WORLD_CANON_LEDGER.md').includes('2007년 이후 가상 역사에서는 실제 나라'));
-  const interstateAffairs=worldHistoryData?.worldFramework?.interstateAffairs;
-  add('history-interstate-affairs:data',interstateAffairs?.items?.length===7&&interstateAffairs.items.every(item=>item.id&&item.title&&item.parties&&item.status&&item.text&&item.open&&item.records?.length&&item.records.every(id=>worldHistoryData.records[id])));
+  // 2026-12-15 설정 리메이크(사용자 결정): 2007년 이후 실제 나라를 무대로 한 추천 기록 넷(망명정부·DMZ 선간 지대·신도시 빙의·도쿄 서부 시간 분열)을 뺐다. 실제 나라 규칙 문장은 원장에 남는다.
+  add('remake-real-country-records-removed:data',['2009-08-30-exile-governments','2027-10-12-dmz-interline','2029-09-14-new-town-possession','2035-11-19-tokyo-west-time-split'].every(id=>!worldHistoryData?.records?.[id]&&!worldHistoryProse?.records?.[id])&&read('WORLD_CANON_LEDGER.md').includes('2007년 이후 가상 역사에서는 실제 나라'));
   // 기시체와 잔류 리버스(2026-11-21 사용자 설정) — 피탈자와 가르는 기준과 소각 프로토콜 절.
   // 세계가 지고 있다(2026-11-21 사용자 결정): 종말 시계는 정보 추정, 항목은 등급과 함께. 2026-11-22 겹치는 둘을 빼서 열 항목(사용자 확인).
-  const decline=worldHistoryData?.worldFramework?.worldDecline;
-  add('history-world-decline:data',decline?.clock?.grade==='estimated'&&decline.items?.length===10&&decline.items.every(item=>item.id&&item.group&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade])&&read('WORLD_CANON_LEDGER.md').includes('종말 시계'));
   // 위버멘시(2026-11-21 사용자 설정): 세 계열의 대가, 수명, 죽은 뒤 소각 장치, 재개는 상충 기록.
   const uber=worldHistoryData?.worldFramework?.ubermensch;
   add('history-ubermensch:data',uber?.branches?.length===3&&uber.branches.every(b=>b.code&&b.name&&b.power&&b.cost)&&uber.status?.includes('상충')&&uber.lifespan&&uber.technology?.includes('커스 테크놀로지')&&uber.maintenance?.includes('EGORIN')&&uber.afterDeath?.includes('소각 장치')&&Boolean(context.window.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections?.some(s=>(s.items||[]).some(t=>t.includes('흉곽 소각 장치')))));
   const risen=worldHistoryData?.worldFramework?.risenCorpses;
   add('history-risen-corpses:data',Boolean(risen?.rule?.includes('잔류 리버스')&&risen.rule.includes('기시체')&&risen.handling?.includes('피탈자가 아니다')&&risen.protocol&&risen.boundary&&risen.caution)&&Boolean(context.window.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections?.some(s=>s.title===risen.manualSection&&s.record?.limit&&(s.items||[]).some(t=>t.includes('체온과 맥박')))));
   // 존 안팎의 삶·구술 증언집·앵커 잔류물의 부름·리버스 정신 반응·기시체 변형(2026-11-21 사용자 추천안 승인). 교범과 이어지는 항목은 같은 이름의 절이 있어야 한다.
-  const zoneLife=worldHistoryData?.worldFramework?.zoneLife;
   const nhcSections=context.window.ProjectCurseArchiveDocuments?.documents?.NHC_Manual_891219?.sections||[];
   // 2026-11-22: 새 괴이 관측 다섯과 배급 밖의 값을 더해 21→27항목, 리버스 전조와 예보로 28항목, 인조 물자 일곱으로 35항목(사용자 설정·추천안 승인). 외상(대가를 미루는 약)을 더해 36항목(사용자 추천안 승인).
   // 2026-12-14: 오컬트 갈래 정리 — 민담식 괴담 넷(계단·우물·줄 끝·젖은 발자국)을 빼고, 기억으로 짜인 구역·문틈에서 이름을 묻는 것을 '존 안쪽에서 지키는 규칙'(distance-trap)에 합쳐 36→30항목(사용자 승인).
   // 같은 날: 합친 '존 안쪽에서 지키는 규칙'(distance-trap)과 U.A.C 배급 공사(ration-corp)도 빼서 28항목(사용자 지적 — 화면에서 내용을 없애기로).
   // 같은 날: 남은 괴담·먹을거리·겹치는 항목 열을 빼서 18항목(사용자 추천안 승인).
   // 같은 날: 지하 정거장 도시·봉인 목록의 물건·희생 구역 목록을 빼서 15항목. 가림 막대(█)가 든 유출본은 희생 구역 목록에 있어서 그 조건도 뺐다(사용자 추천안 승인).
-  add('history-zone-life:data',zoneLife?.items?.length===15&&new Set(zoneLife.items.map(item=>item.id)).size===15&&zoneLife.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade])&&zoneLife.items.filter(item=>item.manualSection).every(item=>nhcSections.some(s=>s.title===item.manualSection)));
   // 버티는 체제와 바뀌는 몸(2026-11-21 사용자 추천안 승인): 16항목 네 갈래, 수배 목록은 호출명만, 검문소 절에 기생체·자동 판정 서명.
   const worldOrder=worldHistoryData?.worldFramework?.worldOrder;
   // 2026-11-22: 느린 병동을 더해 16→17항목, 사람이 들어가는 이유·공익 표어를 더해 19항목(사용자 추천안 승인).
@@ -648,46 +638,43 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   // 2026-12-14: 공포 관리 행정·자동 판정 체계·민간 대응 면허를 빼서 25항목, 삶 항목 모두 75(사용자 지적 — 화면에서 내용을 없애기로).
   // 같은 날: 행정 비꼬기 다섯과 겹치는 둘(피의 치료 신앙·능력 장기 이식)을 빼서 18항목, 삶 항목 모두 54(사용자 추천안 승인).
   // 같은 날: 말하는 괴이와의 교환·재 내리는 날을 빼서 16항목, 삶 항목 모두 47(사용자 추천안 승인). 이어서 원작 영상 조사로 살 병기를 더해 17항목·48(사용자 승인).
-  add('history-world-order:data',worldOrder?.items?.length===17&&worldOrder.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade])&&new Set([...(zoneLife?.items||[]),...worldOrder.items].map(item=>item.id)).size===32&&worldOrder.items.find(item=>item.id==='wanted-list')?.wanted?.length===5&&worldOrder.items.find(item=>item.id==='obsession-corruption')?.stages?.length===3&&nhcSections.some(s=>s.title==='검문소 표준 배치'&&(s.items||[]).some(t=>t.includes('기생체'))&&(s.items||[]).some(t=>t.includes('자동 판정'))));
+  // 2026-12-15 설정 리메이크(사용자 결정): 사람이 사는 법·몸과 영혼·질서와 범죄 세 갈래 아홉 항목만 남겼다(사용자 설정·원작 영상 조사).
+  add('history-world-order:data',worldOrder?.items?.map(item=>item.id).join('|')==='citizen-grade|three-worlds|blood-spores|kaii-turning|specters|flesh-engines|cppf|occult-terror|northern-blackzone'&&worldOrder.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade]&&!item.manualSection));
   // 현장의 말과 사람들·카르벤 격리시(2026-11-21 사용자 추천안 승인): 15항목 네 갈래, 표는 칸 수가 맞아야 하고, 도시 구역 판정은 zoneGrading에 있어야 한다.
-  const fieldCulture=worldHistoryData?.worldFramework?.fieldCulture;
-  // 무대 도시 둘(2026-11-21): 카르벤(일지·2041 기록)과 마로아. 둘 다 여섯 구·소문 셋.
-  const worldCities=worldHistoryData?.worldFramework?.cities||[];
-  const cityFile=worldCities.find(city=>city.id==='karven');
-  const cityGradeCodes=new Set((worldHistoryData?.worldFramework?.zoneGrading?.grades||[]).map(grade=>grade.code));
   // 2026-11-22: 대조 짝·전진기지의 하루·휴가증·검열 편지를 더해 15→19항목, 셋째 도시 다마 감시구를 더해 도시 셋(사용자 추천안 승인).
   // 2026-12-14: 금지된 노래·망자 계정·위성 관측 공백·해저 리버스를 빼서 18항목(사용자 추천안 승인).
   // 같은 날: 검열 편지·하늘길 폐쇄를 빼서 16항목, 무대 도시는 다마·오스탈을 빼서 둘(사용자 추천안 승인).
-  add('history-field-culture-and-city:data',fieldCulture?.items?.length===16&&fieldCulture.items.every(item=>item.id&&item.title&&item.text&&worldHistoryData.evidenceLevels[item.grade]&&(item.tables||[]).every(table=>table.caption&&table.headers?.length>=2&&table.rows?.length&&table.rows.every(row=>row.length===table.headers.length)))&&new Set([...(zoneLife?.items||[]),...(worldOrder?.items||[]),...fieldCulture.items].map(item=>item.id)).size===48&&fieldCulture.items.filter(item=>item.manualSection).every(item=>nhcSections.some(s=>s.title===item.manualSection))&&nhcSections.some(s=>s.title==='작전 종료와 기록'&&(s.items||[]).some(t=>t.includes('소각 확인용')))&&worldCities.length===2&&worldCities.every(city=>city.id&&city.label&&city.hook&&city.region&&city.districts?.length===6&&city.districts.every(d=>d.code&&d.name&&cityGradeCodes.has(d.grade)&&d.places&&d.note)&&city.rumors?.length===3&&city.caution?.includes('실제 도시와 잇지 않는다'))&&Boolean(cityFile?.diary&&worldHistoryData.records[cityFile.record]));
   const oral=worldHistoryData?.worldFramework?.oralTestimony;
   // 리버스 아래의 삶(2026-11-21 사용자 결정): 세 묶음 52항목을 주제 일곱 갈래로 다시 나눴다. 갈래마다 항목이 있고, 모든 항목에 한 줄 훅이 있고,
   // 이어지는 기록은 삶 항목·구술 증언·카르벤 격리시·주민 일지 가운데 실제로 있는 것만 가리킨다. 문서 모양은 세 장.
   const lifeIntro=worldHistoryData?.worldFramework?.lifeIntro;
-  const lifeAll=[...(zoneLife?.items||[]),...(worldOrder?.items||[]),...(fieldCulture?.items||[])];
-  const lifeRefIds=new Set([...lifeAll.map(item=>item.id),...(oral?.items||[]).map(entry=>entry.id),...(worldHistoryData?.worldFramework?.cities||[]).map(city=>city.id),'diary']);
+  const lifeAll=[...(worldOrder?.items||[])];
+  const lifeRefIds=new Set([...lifeAll.map(item=>item.id),...(oral?.items||[]).map(entry=>entry.id)]);
   // 2026-11-27: 시민 등급에 문서 모양 '등급 조정 안내 문자'를 붙여 문서 모양 넷(사용자 결정).
-  add('history-life-themes-hooks-links:data',lifeIntro?.themes?.length===7&&lifeAll.length===48&&lifeIntro.themes.every(theme=>lifeAll.some(item=>item.group===theme))&&lifeAll.every(item=>lifeIntro.themes.includes(item.group)&&item.hook&&item.hook.length<=60&&item.links?.length>=1&&item.links.every(id=>lifeRefIds.has(id)&&id!==item.id))&&lifeAll.filter(item=>item.doc).length===2&&lifeAll.filter(item=>item.doc).every(item=>item.doc.title&&item.doc.lines?.length>=4));
+  // 2026-12-15 설정 리메이크(사용자 결정): 갈래 셋, 항목 아홉, 문서 모양은 시민 등급 하나.
+  add('history-life-themes-hooks-links:data',lifeIntro?.themes?.join('|')==='사람이 사는 법|몸과 영혼|질서와 범죄'&&lifeAll.length===9&&lifeIntro.themes.every(theme=>lifeAll.some(item=>item.group===theme))&&lifeAll.every(item=>lifeIntro.themes.includes(item.group)&&item.hook&&item.hook.length<=60&&item.links?.length>=1&&item.links.every(id=>lifeRefIds.has(id)&&id!==item.id))&&lifeAll.filter(item=>item.doc).length===1&&lifeAll.filter(item=>item.doc).every(item=>item.doc.title&&item.doc.lines?.length>=4));
   // 2026-11-22: 호출부호·다섯째 꼬리표·마지막 편지·선 안 세대(현장), 사람이 들어가는 이유·공익 표어(버티는 체제), 외상(존 안팎)을 더해 70→77항목.
   // 같은 날 사용자 결정 — 설명에 메타 설명을 섞어도 된다. 기록 본문에 섞지 않고 '자캐에 쓰기' 줄(tip)로 따로, 두 문장까지.
   // 같은 날 사용자 결정 — 지금 있는 항목 가운데 쓸 만한 스물둘에도 달았다(모두 29).
-  const lifeTipIds=['callsigns','triage-tags','last-letters','generations','cost-credit','field-slang','pair-check','base-day','leave-pass','ranks-medals','detection-dogs','nhc-training','cremation-mourning','defector-protection','dog-tags','zone-couriers','wanted-list','name-keepers','obsession-corruption','slow-ward','reverse-omens','ration-card','cleanup-crew','citizen-grade','three-worlds','blood-spores'];
   // 2026-11-27: 시민 등급에 자캐에 쓰기 줄(모두 30).
   // 2026-12-14: 민간 대응 면허·존 안쪽에서 지키는 규칙을 빼서 30.
   // 2026-12-14: 사람이 들어가는 이유·공익 표어·대가 대리 지불을 빼서 27, 검열 편지를 빼서 26.
-  add('history-life-meta-tips:data',lifeTipIds.length===26&&lifeAll.filter(item=>item.tip).length===26&&lifeTipIds.every(id=>lifeAll.find(item=>item.id===id)?.tip)&&lifeAll.filter(item=>item.tip).every(item=>item.tip.length<=120&&item.tip.split(/[.!?](?:\s|$)/).filter(Boolean).length<=2&&!item.text.includes(item.tip))&&lifeAll.find(item=>item.id==='field-slang')?.tables?.[0]?.rows?.some(row=>row[0]==='돌잡이')&&lifeAll.find(item=>item.id==='field-slang').tables[0].rows.some(row=>row[0]==='외상')&&lifeAll.find(item=>item.id==='triage-tags')?.tables?.[0]?.rows?.length===5&&lifeAll.find(item=>item.id==='cost-credit')?.manualSection==='대가 관리 일지와 억제제');
+  // 2026-12-15 설정 리메이크(사용자 결정): 자캐에 쓰기 줄이 남은 항목은 셋(시민 등급·세 갈래 세계·피홀씨).
+  add('history-life-meta-tips:data',lifeAll.filter(item=>item.tip).map(item=>item.id).join('|')==='citizen-grade|three-worlds|blood-spores'&&lifeAll.filter(item=>item.tip).every(item=>item.tip.length<=120&&item.tip.split(/[.!?](?:\s|$)/).filter(Boolean).length<=2&&!item.text.includes(item.tip)));
   // 2026-12-14: 국경 순찰대원·기록관 증언을 더해 6→8편. 증언이 가리키는 항목은 삶 항목 세 묶음 어디에 있어도 된다(사용자 설정글 대조 반영, 추천안 승인).
-  add('history-oral-testimony:data',oral?.items?.length===8&&Boolean(oral.purpose)&&oral.rule?.includes('사실 확인은 하지 않았다')&&oral.items.every(entry=>entry.speaker&&entry.place&&/^\d{4}\.\d{2}\.\d{2}$/.test(entry.date)&&entry.lines?.length>=2&&entry.limit&&lifeAll.some(item=>item.id===entry.item)));
-  const anchorCall=worldHistoryData?.worldFramework?.anchorCall;
-  const reverseMind=worldHistoryData?.worldFramework?.reverseMind;
-  add('history-anchor-call-and-mind:data',anchorCall?.stages?.length===4&&anchorCall.stages.every(stage=>stage.code&&stage.name&&stage.text)&&anchorCall.caution&&nhcSections.some(s=>s.title===anchorCall.manualSection&&s.record?.limit&&s.table?.rows?.length===3)&&reverseMind?.symptoms?.length===4&&reverseMind.rule?.includes('현실의 정신 질환을 가리키는 말이 아니다')&&worldHistoryData?.worldFramework?.risenCorpses?.stages?.length===3&&nhcSections.some(s=>s.title==='기시체 소각 프로토콜'&&(s.items||[]).some(t=>t.includes('관절부터')))&&['역류 경보와 대피','청소조 노출 한도'].every(title=>nhcSections.some(s=>s.title===title&&s.items?.length>=4&&s.warning))&&nhcSections.some(s=>s.title==='진입과 이동'&&(s.items||[]).some(t=>t.includes('탄피'))));
-  const collapsedStates=['2011-09-27-vesca-collapse','2019-05-14-orvina-blood-moat','2021-10-27-vacant-seat'];
-  add('history-collapsed-states:data',collapsedStates.every(id=>worldHistoryData?.records?.[id]?.paragraphs?.length>=3&&worldHistoryData.eras.some(era=>era.id===worldHistoryData.records[id].era)&&worldHistoryProse?.records?.[id]?.fragments?.length>=3&&worldHistoryProse.records[id].author&&worldHistoryProse.records[id].recipient&&worldHistoryProse?.recordLimits?.[id])&&worldHistoryProse?.records?.['2024-03-17-ushinoda-fabrication']?.fragments?.some(fragment=>fragment.label==='북미 주장 영상'&&fragment.text.includes('원인을 증명하지 않는다'))&&read('WORLD_CANON_LEDGER.md').includes('2026-11-21 구역 판정'));
+  // 2026-12-15 설정 리메이크(사용자 결정): 추천 증언 여섯을 빼고 기록관·국경 순찰대원 둘만 남겼다(사용자 설정글).
+  add('history-oral-testimony:data',oral?.items?.map(entry=>entry.id).join('|')==='oral-archivist|oral-border'&&Boolean(oral.purpose)&&oral.rule?.includes('사실 확인은 하지 않았다')&&oral.items.every(entry=>entry.speaker&&entry.place&&/^\d{4}\.\d{2}\.\d{2}$/.test(entry.date)&&entry.lines?.length>=2&&entry.limit&&lifeAll.some(item=>item.id===entry.item)));
+  // 2026-12-15 설정 리메이크(사용자 결정): 앵커의 부름·리버스 정신 반응과 교범 절(역류 경보·청소조)을 뺐다. 기시체 소각 프로토콜(사용자 설정)은 남는다.
+  add('history-risen-protocol-kept:data',worldHistoryData?.worldFramework?.risenCorpses?.stages?.length===3&&nhcSections.some(s=>s.title==='기시체 소각 프로토콜'&&!(s.items||[]).some(t=>t.includes('다시 짜인')||t.includes('합쳐졌으면')))&&!['역류 경보와 대피','청소조 노출 한도'].some(title=>nhcSections.some(s=>s.title===title)));
+  // 2026-12-15 설정 리메이크(사용자 결정): 무너진 나라 셋(베스카·오르비나·셋째 나라)을 한 기록으로 합쳤다. 세 이름은 예로 남는다.
+  add('history-collapsed-states:data',worldHistoryData?.records?.['2011-09-27-vesca-collapse']?.paragraphs?.length>=3&&['베스카','오르비나','에델란트'].every(name=>worldHistoryData.records['2011-09-27-vesca-collapse'].paragraphs.join(' ').includes(name))&&!worldHistoryData.records['2019-05-14-orvina-blood-moat']&&!worldHistoryData.records['2021-10-27-vacant-seat']&&worldHistoryProse?.records?.['2011-09-27-vesca-collapse']?.fragments?.length>=3&&worldHistoryProse.recordLimits?.['2011-09-27-vesca-collapse']&&worldHistoryProse?.records?.['2024-03-17-ushinoda-fabrication']?.fragments?.some(fragment=>fragment.label==='북미 주장 영상'&&fragment.text.includes('원인을 증명하지 않는다')));
   add('history-canon-gap-registry',worldHistoryData?.unresolved?.length===8&&worldHistoryData.unresolved.some(item=>item.id==='state-collapse-motive')&&worldHistoryData.unresolved.some(item=>item.id==='vacant-seat-name')&&worldHistoryData.unresolved.some(item=>item.id==='great-black-forest-boundary')&&worldHistoryData.unresolved.some(item=>item.id==='observer-divergence')&&worldHistoryData.unresolved.some(item=>item.id==='containment-drift')&&worldHistoryData.unresolved.some(item=>item.id==='wielder-ceiling')&&!worldHistoryData.unresolved.some(item=>item.id==='southern-geography'||item.id==='post-2006-chronology'||item.id==='alt-japan-technology')&&read('WORLD_CANON_LEDGER.md').includes('2007–2042 가상 역사 기준점')&&read('WORLD_CANON_LEDGER.md').includes('실제 역사 결합 원칙')&&read('WORLD_CANON_LEDGER.md').includes('일본 기술 도약 기준점'));
   const proseRecords=Object.values(worldHistoryProse?.records||{});
   const proseText=proseRecords.flatMap(record=>record.fragments||[]).map(fragment=>fragment.text).join('\n');
   const proseTypes=new Set(proseRecords.map(record=>record.documentType));
   const fragmentCounts=new Set(proseRecords.map(record=>record.fragments?.length||0));
-  add('history-authored-prose-sixty-four',worldHistoryProse?.version===VERSION&&proseRecords.length===62&&japanTechRecords.length===5&&[...proseRecords,...japanTechRecords].every(record=>record.author&&record.recipient&&record.purpose&&record.fragments?.length>=2));
+  // 2026-12-15 설정 리메이크(사용자 결정): 기록 문장 62→51.
+  add('history-authored-prose-fifty-one',worldHistoryProse?.version===VERSION&&proseRecords.length===51&&japanTechRecords.length===5&&[...proseRecords,...japanTechRecords].every(record=>record.author&&record.recipient&&record.purpose&&record.fragments?.length>=2));
   add('history-prose-canon-id-parity',Object.keys(worldHistoryProse?.records||{}).sort().join('|')===Object.keys(worldHistoryData?.records||{}).sort().join('|')&&structureData?.owners?.worldHistoryProse==='assets/js/data/world-history-prose-data.js');
   add('history-eight-document-voices',Object.keys(worldHistoryProse?.documentTypes||{}).length===8&&proseTypes.size===8);
   add('history-variable-fragment-structure',fragmentCounts.size>=3&&proseRecords.some(record=>record.fragments?.some(fragment=>fragment.kind==='log'))&&proseRecords.some(record=>record.fragments?.some(fragment=>fragment.kind==='quote')));
@@ -695,10 +682,12 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   const pre2031ProseIds=Object.keys(worldHistoryProse?.records||{}).filter(id=>/^\d{4}/.test(id)&&Number(id.slice(0,4))<=2030);
   // 2026-11-21: 가상 국가 기록 셋(32→35건)과 2009·2027·2029년 실제 나라 기록 셋(35→38건)에도 정보 한계를 적었다.
   // 2026-11-21: 2016 대흑림 길손 계약에도 정보 한계를 적었다(38→39건).
-  add('history-1975-2030-explicit-record-limits',pre2031ProseIds.length===42&&pre2031ProseIds.every(id=>worldHistoryProse.recordLimits?.[id]&&worldHistoryProse.records[id].archiveLimit===worldHistoryProse.recordLimits[id]));
+  // 2026-12-15 설정 리메이크(사용자 결정): 2030년까지 기록 42→35.
+  add('history-1975-2030-explicit-record-limits',pre2031ProseIds.length===35&&pre2031ProseIds.every(id=>worldHistoryProse.recordLimits?.[id]&&worldHistoryProse.records[id].archiveLimit===worldHistoryProse.recordLimits[id]));
   // 2026-11-21 도래자(사용자 설정·추천안 승인) — 여섯 종족 모두 어긋남·힘·약속·대가가 있고, 첫 계약 기록이 연표에 있다. 아이·성적 요소 단어 없음.
   {const A=worldHistoryData?.worldFramework?.arrivals;// 2026-12-14: 민담 종족 여섯을 하는 일로 나눈 분류 셋(길잡이·기억지기·잠수꾼)으로 줄였다(사용자 승인, 원천은 리버스 하나).
-  add('history-arrivals-three-classes-with-cost',!!A&&A.races.length===3&&new Set(A.races.map(r=>r.id)).size===3&&A.races.every(r=>r.name&&r.look&&r.power&&r.bind&&r.cost&&r.region&&r.work)&&A.contract?.clauses?.length>=3&&worldHistoryData.evidenceLevels[A.dispute?.grade]&&A.dealings.every(d=>worldHistoryData.evidenceLevels[d.grade])&&!!worldHistoryData.records[A.record]&&!/아이|어린|소년|소녀|성적/.test(JSON.stringify(A)));}
+  // 2026-12-15 설정 리메이크(사용자 결정): 도래자 분류 셋·계약·분쟁·거래·구역·등록표를 뺐다. 기본 규칙과 구분, 주의만 남는다.
+  add('history-arrivals-rule-only',!!A&&Boolean(A.rule)&&Boolean(A.caution)&&!['races','contract','squad','dispute','dealings','district','stranded','record','cost'].some(key=>Object.hasOwn(A,key))&&!/아이|어린|소년|소녀|성적/.test(JSON.stringify(A)));}
   // D 혼합: history-2006-reconstruction-boundary의 데이터/매체 조건.
   add('history-2006-reconstruction-boundary:data',worldHistoryProse?.records?.['2006-12-31-aftermath']?.visual?.src?.includes('joint-response-unit-unlisted-eleventh-group')&&worldHistoryProse.records['2006-12-31-aftermath'].visual.caption.includes('실제 단체사진'));
   add('history-northern-front-reconstruction-boundary',worldHistoryProse?.records?.['2026-08-20-northern-reversal']?.visual?.src==='assets/resources/derived/northern-front-duplicate-signal-reconstruction-concept-v1.png'&&worldHistoryProse.records['2026-08-20-northern-reversal'].visual.className==='RECONSTRUCTED'&&worldHistoryProse.records['2026-08-20-northern-reversal'].visual.caption.includes('실제 전황 사진')&&visualEvidence?.known?.['assets/resources/derived/northern-front-duplicate-signal-reconstruction-concept-v1.png']?.assetId==='VEA-NF-DUP-01');
@@ -714,7 +703,8 @@ add('media-provenance-all-552-assets',provenanceAssets.length===552&&repositoryM
   add('faction-nhc-personnel-visual-boundary',factionAnalysis?.factions?.nhc?.visual?.className==='RECONSTRUCTED'&&factionAnalysis.factions.nhc.visual.caption.includes('실제 단체사진')&&factionAnalysis.factions.nhc.visual.caption.includes('소매 표식'));
   // D 혼합: visual-evidence-readable-status-badges의 데이터/매체 조건.
   add('visual-evidence-readable-status-badges:data',visualEvidence?.version==='1.1.0'&&visualEvidence.classes.ORIGINAL.label==='원본 보존'&&visualEvidence.classes.RECONSTRUCTED.label==='복원 추정'&&visualEvidence.classes.UNVERIFIED.label==='출처 대조 대기');
-  add('history-1995-public-record-boundary',worldHistoryProse?.records?.['1995-03-20-tokyo-subway']?.fragments?.some(fragment=>fragment.text.includes('도쿄 지하철 공격의 실행 주체와 피해 사실은 공개 수사·재판 기록을 따른다'))&&worldHistoryProse.records['1995-03-20-tokyo-subway'].fragments.some(fragment=>fragment.text.includes('직접적인 인과관계는 등록하지 않는다')));
+  // 2026-12-15 설정 리메이크(사용자 결정): 1995년 도쿄 지하철 사건 기록을 뺐다. 실제 참사를 세계 기록의 사건으로 쓰지 않는다.
+  add('history-1995-record-removed',!worldHistoryData?.records?.['1995-03-20-tokyo-subway']&&!worldHistoryProse?.records?.['1995-03-20-tokyo-subway']&&!JSON.stringify(worldHistoryData?.records||{}).includes('지하철 공격'));
   add('history-writing-standard',read('WRITING_STYLE_GUIDE.md').includes('기록 작성 전 확인')&&read('WRITING_STYLE_GUIDE.md').includes('기관별 목소리')&&read('WRITING_STYLE_GUIDE.md').includes('실제 역사'));
   const publicAppCopy=app.replace(article(app,'Cults_871104'),'').replace(article(app,'Immortality_860201'),'');
   const publicCopy=[publicAppCopy,worldHistoryDataSource,worldHistoryProseSource,factionAnalysisSource,fieldDossierData,homeIntelligenceData,dataSource('assets/js/data/pilgrimage-scenario-data.js'),dataSource('assets/js/data/verdict-archive-data.js')].join('\n');

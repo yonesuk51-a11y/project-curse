@@ -58,12 +58,9 @@
       { id: 'fhc-education', label: 'F.H.C 교육기관 감사선', short: '교육기관', code: 'FED', tone: 'corporate', factionKeys: ['fhc'] },
       { id: 'ushinoda-figures', label: '우시노다교 수장·예외 존재', short: '우시노다 추가', code: 'USF', tone: 'cult', factionKeys: ['ushinoda'] },
       { id: 'independent-rites', label: '독립 교단·성채권', short: '독립 교단', code: 'IND', tone: 'cult', factionKeys: [] },
-      // 2026-11-21 사용자 추천안 승인 — 우시노다교가 무너뜨린 가상 국가의 망명 기관
-      { id: 'collapsed-states', label: '무너진 나라 망명 기관', short: '망명 기관', code: 'EXL', tone: 'civilian', factionKeys: [] },
-      // 2026-11-21 사용자 추천안 승인 — 무대 도시 카르벤 격리시의 사람들
-      { id: 'karven-city', label: '카르벤 격리시', short: '카르벤', code: 'KRV', tone: 'civilian', factionKeys: [] },
-      // 2026-11-22 사용자 승인 — 도래자와 프리윌 호송 계약자
-      { id: 'arrivals-freewill', label: '도래자와 계약자', short: '도래자·계약', code: 'ARC', tone: 'civilian', factionKeys: [] },
+
+      // 2026-12-15 설정 리메이크: 추천으로 들어온 인물을 빼고 사용자 캐릭터 로덴의 프리윌 계약 부대만 남겼다.
+      { id: 'arrivals-freewill', label: '프리윌 계약자', short: '프리윌', code: 'FRW', tone: 'civilian', factionKeys: ['freewill'] },
       { id: 'unaffiliated', label: '소속 불명·특수 존재', short: '소속 불명', code: 'UNK', tone: 'civilian', factionKeys: [] }
     ],
     records: withPortraits([
@@ -78,55 +75,7 @@
         limits: ['그림자가 언제, 어떻게 두려움을 채웠는지는 기록되지 않았다.', '잃은 기억의 범위와 소속 부대는 확인되지 않았다.']
       },
       // 2026-11-21 사용자 추천안 승인 — 무너진 나라 인물 셋(초상은 아직 없음)
-      {
-        id: 'tabor-lentz', name: '타보르 렌츠', group: 'collapsed-states',
-        role: '베스카 망명정부 내무 대리', status: 'active', certainty: 'listed', registerYear: '2042',
-        unit: '베스카 망명정부',
-        overview: '베스카 망명정부에서 내무 일을 대신 맡고 있다. 격리 구역 안의 타락자도 국민으로 센다는 정책을 지킨다. 매주 수도의 옛 주소로 공문도 보낸다.',
-        affiliations: [],
-        limits: ['격리 구역 안에 남은 가족의 생사는 확인되지 않았다.', '망명정부는 이웃 나라가 교단의 통행을 눈감았다고 주장한다. 이 주장을 두고 본인이 한 진술은 기록되지 않았다.']
-      },
-      {
-        id: 'irena-volt', name: '이레나 볼트', group: 'collapsed-states',
-        role: '공석 구역 망명 대표단장', status: 'active', certainty: 'listed', registerYear: '2042',
-        unit: '공석 구역 망명 대표단',
-        overview: '공석 구역 망명 대표단을 이끈다. 신임장의 나라 이름 칸은 비어 있다. 그런데 본인은 고향을 에델라로 기억한다. 서명할 때마다 나라 이름 철자도 다르게 남는다.',
-        affiliations: [],
-        limits: ['서명 철자가 달라지는 원인도, 그림자교 표식과의 관계도 확인되지 않았다.', '대표단의 의석과 발언권은 그대로 남아 있지만, 국민의 난민 지위는 정해지지 않았다.']
-      },
-      {
-        id: 'marcus-eide', name: '마르쿠스 아이데', group: 'nhc-additional',
-        role: 'N.H.C 오르비나 포위 지휘소장', status: 'active', certainty: 'listed', registerYear: '2042',
-        unit: 'N.H.C 오르비나 포위 지휘소',
-        overview: '오르비나 봉쇄 구역의 포위 지휘소를 맡고 있다. 데드존의 혈교 지부가 중재를 제안했지만 거부했다. 결계 안 방송에서 2019년에 돌아오지 않은 정찰조 대원의 목소리가 들렸다는 보고도 받았다.',
-        affiliations: [{ key: 'nhc', label: 'N.H.C', role: '오르비나 포위 지휘소장', certainty: 'listed' }],
-        limits: ['방송 속 목소리가 실제 대원인지는 확인되지 않았다.', '중재 거부가 본인 판단인지 상부 지시인지는 기록되지 않았다.']
-      },
-      // 2026-11-21 사용자 추천안 승인 — 카르벤 격리시 사람 셋(초상은 아직 없음)
-      {
-        id: 'karven-undertaker', name: '굴뚝구 장례 대행인', group: 'karven-city',
-        role: '카르벤 굴뚝구 장례 대행인 / 회수 일지 작성자', status: 'unknown', certainty: 'partial', registerYear: '2042',
-        unit: '굴뚝구 장례 대행소',
-        overview: '소각 대기실에서 남 대신 차례를 지켜 주는 일을 한다. S.I.D 사회 기록반이 거둬들인 일지를 쓴 사람이다. 일지는 북문에서 기억 대조를 받기 하루 전인 2042년 11월 30일에 끝난다.',
-        affiliations: [],
-        limits: ['이름은 기록반이 지웠다.', '북문 대조를 통과했는지는 기록되지 않았다.']
-      },
-      {
-        id: 'eskil-bran', name: '에스킬 브란', group: 'karven-city',
-        role: 'S.I.D 대조관 / 카르벤 북문 기억 대조실', status: 'active', certainty: 'listed', registerYear: '2042',
-        unit: 'S.I.D 카르벤 북문 대조실',
-        overview: '카르벤 북문에서 기억을 맞춰 보는 대조실을 맡고 있다. 머뭇거림 없이 답하면 오히려 신분을 속였다고 의심하는 기준도 그가 들였다. 2041년 8월 19일 밤 근무표에 이름이 있다.',
-        affiliations: [{ key: 'sid', label: 'S.I.D', role: '대조관 / 카르벤 북문', certainty: 'listed' }],
-        limits: ['그 밤 대조 없이 통과시킨 사람이 있었는지는 확인되지 않았다. 장부에서 그 쪽이 빠져 있기 때문이다.', '대조 기준을 누가 처음 만들었는지는 기록되지 않았다.']
-      },
-      {
-        id: 'third-announcer', name: '세 번째 아나운서', aliases: ['WNT-05'], group: 'karven-city',
-        role: '공영 방송 아나운서 / 수배 WNT-05', status: 'unknown', certainty: 'unresolved', registerYear: '2041',
-        unit: '카르벤 권역 공영 방송',
-        overview: '카르벤 권역 공영 방송에서 표준 문안을 읽던 아나운서다. 2041년 8월 19일 밤, 항구구 임시 송출에서 표준 문안에 없는 방송이 나갔다. 그 방송을 이 사람이 했다는 판단이 있다. 실명은 수배 규정에 따라 쓰지 않는다.',
-        affiliations: [],
-        limits: ['방송한 사람이 이 사람인지는 목소리 대조로만 추정됐다.', '방송 뒤의 행방은 확인되지 않았다.']
-      },
+
       {
         id: 'kagami-itsuki', name: '카가미 이츠키', group: 'fhc-education',
         role: 'F.H.C 교육기관 내부감사관', status: 'unknown', certainty: 'partial', registerYear: '연대 미확정',
@@ -317,25 +266,7 @@
         limits: ['사진이 찍힌 장소와 날짜, 뒤이어 일어난 리버스가 어떤 사건인지는 기록되지 않았다.', '리버스 발생 뒤의 생사와 소재는 확인되지 않았다.']
       },
       // 2026-11-22 사용자 승인 — 정사에 기록된 도래자와 프리윌 호송 매복 인물 셋
-      {
-        id: 'arrival-guide-register-001', name: '등록부 제1호 길잡이', group: 'arrivals-freewill',
-        role: '도래자(길잡이) / U.A.C 도래자 등록부 제1호', status: 'unknown', certainty: 'listed', registerYear: '2016',
-        unit: 'U.A.C 도래자 등록부',
-        overview: '2016년 대흑림 성채 문 앞에 나타난 도래자다. 처음으로 이름 계약을 맺고, 성채 피난로를 안내하는 일을 맡았다. 맡긴 이름은 등록부에 봉인됐다. 그래서 여기에는 이름 대신 등록 번호를 적었다.',
-        affiliations: [{ key: 'uac', label: 'U.A.C', role: '도래자 등록부 제1호', certainty: 'listed' }],
-        limits: ['측량대 장비를 어떻게 얻었는지는 확인되지 않았다.', '지금까지 몇 개의 길을 잊었는지는 알려지지 않았다.']
-      },
-      {
-        id: 'eimund-varkel', name: '에이문드 바르켈', group: 'arrivals-freewill',
-        role: '프리윌 호송 분대장', status: 'unknown', certainty: 'listed', registerYear: '2038',
-        unit: '프리윌 호송선 2',
-        overview: '2038년 11월 14일 북해 연료선 호송 매복에서 프리윌 호송선 2를 지휘했다. 04:09 연료선과 고속정 사이로 들어갔다.',
-        affiliations: [
-          { key: 'freewill', label: '프리윌', role: '호송선 2 분대장', certainty: 'listed' },
-          { key: 'nhc', label: 'N.H.C', role: '전 해상 차단선 근무', certainty: 'listed' }
-        ],
-        limits: ['고속정의 소속은 확인되지 않았다.', '호송 매복 이후의 생사와 소재는 알려지지 않았다.']
-      },
+
       // 2026-11-28 사용자 캐릭터(사용자 설정글 090-TK, 현실 버전 승인) — 실명은 호명 위험으로 가린다.
       {
         id: 'roden', name: '로덴', aliases: ['크로우'], group: 'arrivals-freewill',
