@@ -16,6 +16,20 @@
   root.ProjectCurseSiteUpdates = freeze({
     entries: [
       {
+        date: '2026-12-14',
+        at: '2026-12-14T17:47:00+09:00',
+        title: '무력 사용 단계 · 무전 절차어',
+        text: '검문소에서 정체를 모르는 상대를 만났을 때의 네 단계(외침, 무기 보이기, 경고 사격, 사격)와 합동 작전 무전 절차어가 현장 지침에 실렸다. 저격조의 SEND IT도 여기에 있다.',
+        links: [{ label: '현장 편성과 인계', route: 'field-manual', parts: ['lines'] }]
+      },
+      {
+        date: '2026-12-14',
+        at: '2026-12-14T17:46:00+09:00',
+        title: '괴이화 · 스펙터 · 북부전선 중국 구간',
+        text: '리버스 안에 오래 머문 몸이 괴이가 되어 가는 단계, 이승을 떠도는 스펙터, 블랙존이 된 북부전선 중국 구간, 오컬트 테러리즘과 CPPF가 세계 기록에 들어왔다. 국경 순찰대원과 기록관의 증언도 실렸다.',
+        links: [{ label: '괴이화', route: 'history', parts: ['ref', 'kaii-turning'] }, { label: '북부전선 중국 구간', route: 'history', parts: ['ref', 'northern-blackzone'] }]
+      },
+      {
         date: '2026-11-28',
         at: '2026-11-28T19:10:46+09:00',
         title: '피홀씨와 차혈 방독면',

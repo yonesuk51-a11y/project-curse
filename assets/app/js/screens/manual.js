@@ -491,11 +491,14 @@
     const scope = section('적용 범위와 지휘 관계');
     const blocks = [
       ['민간인 분리와 구조', 'CIVILIAN LINE'],
+      // 무력 사용 단계·무전 절차어(2026-12-14 사용자 승인) — 실제 군의 단계표와 절차어를 빌려 온 절
+      ['무력 사용 단계', 'ESCALATION'],
       ['회수와 현장 처리', 'RECOVERY LINE'],
       // 블랙 포인트와 다크 버스트(2026-11-27 사용자 결정) — 정화 구역의 잔류 현상과 Ash Crew 작업 수칙
       ['블랙 포인트와 다크 버스트', 'BLACK POINT'],
       // 마지막 처치 — Last Light(2026-11-27 사용자 결정) — Ash Crew 셋째 조의 시행 절차
       ['마지막 처치 — Last Light', 'LAST LIGHT'],
+      ['무전 절차어', 'PROWORDS'],
       ['지휘 승계와 인증', 'COMMAND SUCCESSION'],
       ['작전 종료와 기록', 'AFTER ACTION']
     ];
