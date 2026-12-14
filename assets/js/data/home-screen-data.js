@@ -189,33 +189,6 @@
       ]
     },
 
-    // 도시 공포 지수(2026-11-21 사용자 요청) — 세계 기록 '버티는 체제와 바뀌는 몸'의 공포 관리 행정을 상황판에 공시로 보인다.
-    // 값은 base를 기준으로 날짜마다 spread 안에서 바뀐다. 측정값이 아니라 공시 사본이다.
-    fear: {
-      title: '도시 공포 지수',
-      code: 'FEAR INDEX / DAILY NOTICE',
-      lead: '공포 관리 행정이 날마다 내는 도시별 지수로, 수치가 오를수록 방송은 더 침착해진다.',
-      author: '공포 관리 행정 일일 공시',
-      recipient: '권역 방송국 / 경보 방송 책임자',
-      purpose: '방송 문안 조정 기준',
-      limit: '공포가 잔류 리버스를 키운다는 가설은 확인되지 않았다. 지수는 신고 건수, 통화량, 배급소 줄 길이로 추정한 값이다. 다만 어떻게 재는지는 공개되지 않았다. 이 단말의 값은 공시 사본이라 날마다 바뀐다.',
-      bands: [
-        { min: 0, name: '평온', tone: 'ok', act: '표준 문안을 읽는다.' },
-        { min: 40, name: '주의', tone: 'info', act: '문안을 더 천천히 읽는다.' },
-        { min: 60, name: '경계', tone: 'caution', act: '배경 음악을 깔고, 숫자는 읽지 않는다.' },
-        { min: 80, name: '억제', tone: 'danger', act: '공포 유발 단속을 시작하고, 방송은 더 침착하게 읽는다.' }
-      ],
-      cities: [
-        { id: 'tokyo', name: '도쿄 감시권', base: 48, spread: 16, note: '독립시계가 어긋난 날 오른다.' },
-        { id: 'deadzone-coast', name: '데드존 해안 격리선', base: 71, spread: 14, note: '역류 사이렌 시험 방송이 있는 주에 오른다.' },
-        { id: 'coastal-league', name: '대흑림 외연 연안 자치시', base: 55, spread: 20, note: '성채가 문을 열지 않은 밤 다음 날 오른다.' },
-        { id: 'northern-line', name: '북부 차단선 처리장 도시', base: 66, spread: 12, note: '청소조 교대 명단이 공시되는 날 오른다.' },
-        { id: 'karven', name: '카르벤 격리시', base: 58, spread: 18, note: '항구구에 조명탄이 오른 날 오른다.' },
-        { id: 'vesca-border', name: '베스카 격리선 밖 국경 도시', base: 77, spread: 14, note: '선간 지대 순찰 보고 뒤에 오른다.' },
-        { id: 'western-corridor', name: '서부 순례 회랑 입구', base: 44, spread: 22, note: '귀의 운동 행렬이 지나간 날 오른다.' }
-      ]
-    },
-
     // 재 농도 기상 방송(2026-11-21 사용자 요청) — 세계 기록 worldOrder의 '재 내리는 날'을 공영 기상 방송으로 보인다.
     // 권역 값은 base 둘레에서 날마다 바뀌고, 오늘의 하늘(phenomena)은 날짜로 하나를 고른다. 측정값이 아니라 방송 사본이다.
     ashWeather: {

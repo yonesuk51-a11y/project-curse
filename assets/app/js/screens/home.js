@@ -409,50 +409,15 @@
     );
   }
 
-  /* ---------- 도시 공포 지수 · 수배 회람 (2026-11-21 사용자 요청) ---------- */
-  // 공포 지수는 home-screen-data.js의 공시 기준값(base)에서 날짜마다 spread 안으로 움직인다. 같은 날에는 같은 값이다.
+  /* ---------- 날짜 값 · 수배 회람 (2026-11-21 사용자 요청) ---------- */
+  // 재 농도는 home-screen-data.js의 기준값(base)에서 날짜마다 spread 안으로 움직인다. 같은 날에는 같은 값이다.
+  // 2026-12-14 사용자 결정: 도시 공포 지수 공시를 뺐다.
   const today = () => Math.floor(Date.now() / 86400000);
   function dayNoise(index, day) {
     return Math.abs(Math.sin((day + 1) * 12.9898 + (index + 1) * 78.233) * 43758.5453) % 1;
   }
-  function fearValue(city, index, day) {
-    return Math.max(0, Math.min(100, Math.round(city.base + (dayNoise(index, day) - 0.5) * city.spread)));
-  }
 
-  function fearPanel() {
-    const fear = copy().fear;
-    if (!fear?.cities?.length || !fear.bands?.length) return PC.missing('FEAR INDEX MISSING', 'ProjectCurseHomeScreen.fear', '공포 지수 공시가 없습니다.');
-    const day = today();
-    const bandOf = (value) => [...fear.bands].reverse().find((band) => value >= band.min) || fear.bands[0];
-    return h('section.tc-home-fear', { 'aria-label': fear.title },
-      h('p.tc-home-fold-lead', { text: fear.lead }),
-      h('ol.tc-home-fear-list', null, fear.cities.map((city, index) => {
-        const value = fearValue(city, index, day);
-        const delta = value - fearValue(city, index, day - 1);
-        const band = bandOf(value);
-        return h('li', { class: `is-${band.tone}` },
-          h('b', { text: city.name }),
-          h('span.tc-home-fear-meter', { role: 'img', 'aria-label': `지수 ${value}, ${band.name}` }, h('i', { style: `width:${value}%` })),
-          h('span.tc-home-fear-value', null,
-            h('strong.tc-code', { text: String(value) }),
-            h('small', { text: delta === 0 ? '어제와 같음' : `어제보다 ${delta > 0 ? '▲' : '▼'}${Math.abs(delta)}` })
-          ),
-          PC.tag(band.name, band.tone),
-          h('p', { text: city.note })
-        );
-      })),
-      h('div.tc-home-fear-bands', null,
-        h('h3', { text: '지수 구간과 방송 문안' }),
-        h('dl', null, fear.bands.map((band) => h('div', null, h('dt', null, PC.tag(`${band.min}+ ${band.name}`, band.tone)), h('dd', { text: band.act }))))
-      ),
-      h('footer.tc-home-civil-foot', null,
-        h('dl.tc-kv', null, kv('보낸 곳', fear.author), kv('받는 곳', fear.recipient), kv('목적', fear.purpose)),
-        h('div.tc-note.tc-note--caution', null, h('b', { text: '이 공시의 한계' }), h('p', { text: fear.limit }))
-      )
-    );
-  }
-
-  // 재 농도 기상 방송(2026-11-21 사용자 요청) — 공포 지수와 같은 날짜 값 함수를 쓴다. 하늘 현상은 날짜로 하나.
+  // 재 농도 기상 방송(2026-11-21 사용자 요청) — 날짜 값 함수(dayNoise)를 쓴다. 하늘 현상은 날짜로 하나.
   function ashPanel() {
     const ash = copy().ashWeather;
     if (!ash?.regions?.length || !ash.grades?.length || !ash.phenomena?.length) return PC.missing('ASH FORECAST MISSING', 'ProjectCurseHomeScreen.ashWeather', '재 농도 예보가 없습니다.');
@@ -560,17 +525,11 @@
   }
 
   /* ---------- 방송 띠 (2026-11-21 사용자 결정) ---------- */
-  // 공포 지수·재 농도·수배 회람·오늘의 하늘을 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
+  // 재 농도·수배 회람·오늘의 하늘을 화면 위쪽 한 줄로 흘린다. 효과 줄임에서는 멈춘 채 가로로 밀어 본다.
   // 띠는 읽기 보조다. 같은 값은 '오늘의 공시' 칸에 모두 있다.
   function tickerItems() {
     const day = today();
     const items = [];
-    const fear = copy().fear;
-    (fear?.cities || []).forEach((city, index) => {
-      const value = fearValue(city, index, day);
-      const band = [...(fear.bands || [])].reverse().find((item) => value >= item.min);
-      items.push({ code: 'FEAR', text: `${city.name} 공포 ${value}${band ? ` · ${band.name}` : ''}`, tone: band?.tone });
-    });
     const ash = copy().ashWeather;
     if (ash?.phenomena?.length) items.push({ code: 'SKY', text: `오늘의 하늘 — ${ash.phenomena[day % ash.phenomena.length].name}`, tone: ash.phenomena[day % ash.phenomena.length].tone });
     (ash?.regions || []).forEach((region, index) => {
@@ -1083,9 +1042,8 @@
         fold('tc-home-fold-civil', civil?.title || '민간 재난 방송', '권역 경보망에서 받은 방송 여섯 건과 경보색 기준', civilPanel()),
         fold('tc-home-fold-bulletin', copy().bulletins?.title || '합동 작전 공고', bulletinItem() ? `${bulletinItem().code} · ${bulletinItem().title}` : '', bulletinPanel()),
         fold('tc-home-fold-zones', '구역 판정 판', '지역 여덟 곳의 판정과 오늘의 국가 간 정세', zonePanel()),
-        // 2026-11-21 사용자 결정: 공포 지수·재 농도·수배 회람을 '오늘의 공시' 한 칸으로 묶었다. 요약은 위쪽 방송 띠가 흘린다.
-        fold('tc-home-fold-notice', '오늘의 공시', '공포 지수·재 농도 기상 방송·수배 회람·둑시장 시세', h('div.tc-home-notice', null,
-          noticePart('tc-home-notice-fear', copy().fear?.title || '도시 공포 지수', `도시 ${copy().fear?.cities?.length || 0}곳`, fearPanel()),
+        // 2026-11-21 사용자 결정: 재 농도·수배 회람을 '오늘의 공시' 한 칸으로 묶었다. 요약은 위쪽 방송 띠가 흘린다(2026-12-14 공포 지수는 뺐다).
+        fold('tc-home-fold-notice', '오늘의 공시', '재 농도 기상 방송·수배 회람·둑시장 시세', h('div.tc-home-notice', null,
           noticePart('tc-home-notice-ash', copy().ashWeather?.title || '재 농도 기상 방송', `권역 ${copy().ashWeather?.regions?.length || 0}곳과 오늘의 하늘`, ashPanel()),
           noticePart('tc-home-notice-prices', copy().prices?.title || '둑시장 시세', `교환 ${copy().prices?.items?.length || 0}가지`, pricePanel()),
           noticePart('tc-home-notice-wanted', copy().wanted?.title || '수배 회람', `호출명 ${root.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted?.length || 0}개`, wantedPanel())

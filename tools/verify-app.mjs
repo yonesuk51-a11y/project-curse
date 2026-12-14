@@ -193,12 +193,10 @@ add('home-live-channels-resolve',
   badChannels.map((channel) => channel.scenario || channel.kind).join(' | '));
 
 // 도시 공포 지수·수배 회람(2026-11-21 사용자 요청) — 공포 구간은 0부터 오름차순, 기준값과 폭은 0~100 안. 수배자는 세계 기록 수배 목록에서 읽는다.
-const homeFear = homeScreen?.fear;
 const homeWantedSource = context.ProjectCurseWorldHistoryData?.worldFramework?.worldOrder?.items?.find((item) => item.id === 'wanted-list')?.wanted || [];
-add('home-fear-index-and-wanted-circular',
-  homeFear?.cities?.length === 7 && homeFear.bands?.[0]?.min === 0 && homeFear.bands.every((band, i, all) => !i || band.min > all[i - 1].min) &&
-  homeFear.cities.every((city) => city.id && city.name && city.note && city.base - city.spread / 2 >= 0 && city.base + city.spread / 2 <= 100) &&
-  Boolean(homeFear.author && homeFear.recipient && homeFear.purpose && homeFear.limit?.includes('확인되지 않았다')) &&
+// 2026-12-14 사용자 결정: 도시 공포 지수 공시를 뺐다. 공시가 다시 생기지 않았는지와 수배 회람만 본다.
+add('home-wanted-circular-no-fear-index',
+  !homeScreen?.fear &&
   Boolean(homeScreen?.wanted?.report && homeScreen.wanted.limit) && homeWantedSource.length === 5 && homeWantedSource.every((entry) => entry.code && entry.alias && entry.charge));
 
 // 재 농도 기상 방송(2026-11-21 사용자 요청) — 등급은 0부터 오름차순, 권역 기준값은 0 이상, 오늘의 하늘은 문안과 표지 색이 있어야 한다.
